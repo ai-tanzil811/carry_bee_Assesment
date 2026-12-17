@@ -25,11 +25,11 @@ All records have the expected field count, and no non-empty field has leading or
 
 ## Database status and disposition
 
-Read-only Supabase MCP inspection found no assessment tables in `public` and no application-owned schema. Existing `auth`, `realtime`, `storage`, and `vault` schemas contain Supabase-managed tables; they are outside this assessment and must not be modified. The supplied datasets have not been imported.
+Supabase MCP inspection found no assessment tables in `public`. After explicit approval, migration `20261217203342` created the private `assessment_raw` schema and six target tables; all are currently empty. Existing `auth`, `realtime`, `storage`, and `vault` schemas contain Supabase-managed tables and were not modified. The supplied datasets have not been imported.
 
-`sql/assessment_raw_schema.sql` is a review-only schema proposal for a separate, RLS-enabled `assessment_raw` schema, with access revoked from `PUBLIC`, `anon`, and `authenticated`. It has not been executed. No database changes or data loads have been made. Obtain explicit approval before applying the SQL or running an import.
+The schema is RLS-enabled, and checks verified that `anon` and `authenticated` have no table SELECT privilege. The applied migration is recorded at `sql/migrations/20261217203342_create_assessment_raw_schema.sql`; `sql/assessment_raw_schema.sql` is the current schema definition. No data rows have been loaded.
 
-`python -m scripts.validate_data` returned `valid: true` with no issues. All five focused tests passed. The loader's default preflight also passed without database changes, and its write guard rejects `--load` unless `--confirm-write` is also provided.
+`python -m scripts.validate_data` returned `valid: true` with no issues. All five focused tests passed. The loader's default preflight also passed. Its write guard rejects `--load` unless `--confirm-write` is also provided. A direct PostgreSQL URL is not present in the local environment, which currently prevents the file-based loader from connecting.
 
 ## Reproduce locally
 

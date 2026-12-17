@@ -28,7 +28,7 @@ The validation and inspection scripts read `data/raw/` only; they do not clean, 
 
 ## Supabase ingestion
 
-The Supabase project has no assessment tables. `sql/assessment_raw_schema.sql` proposes a private, RLS-enabled raw schema; it is review-only and has not been applied. Do not execute it or load data until the schema and write operation are explicitly approved.
+The Supabase project has a private `assessment_raw` schema with six empty tables. Migration `20261217203342` was applied after approval; see `sql/migrations/20261217203342_create_assessment_raw_schema.sql`. The schema is RLS-enabled, with API-role access revoked. Source CSVs have not yet been imported.
 
 After approval, use a Python 3.10+ environment for the pinned Psycopg dependency:
 
@@ -44,7 +44,7 @@ Set `CARRYBEE_DATABASE_URL` in the current terminal from a secure source without
 python -m scripts.ingest_data
 ```
 
-The loader refuses non-empty target tables and runs all six parameterized insert batches in one transaction. Only after explicit approval, and after applying the reviewed schema separately, run:
+The loader refuses non-empty target tables and runs all six parameterized insert batches in one transaction. Set `CARRYBEE_DATABASE_URL` securely in the same local environment where Python runs. The MCP connection does not provide this direct PostgreSQL URI. Once configured, run:
 
 ```powershell
 python -m scripts.ingest_data --load --confirm-write

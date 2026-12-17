@@ -1,4 +1,6 @@
--- REVIEW-ONLY schema proposal. Do not execute without explicit approval.
+-- Current schema definition, applied via Supabase MCP migration
+-- create_assessment_raw_schema on 2026-12-18.
+-- Do not reapply; see sql/migrations/20261217203342_create_assessment_raw_schema.sql.
 -- Source tables are isolated from public and are not granted to API roles.
 BEGIN;
 

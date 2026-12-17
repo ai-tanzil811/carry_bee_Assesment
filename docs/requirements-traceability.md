@@ -4,7 +4,7 @@
 
 | Requirement | Source of truth | Planned output | Status / acceptance evidence |
 |---|---|---|---|
-| Repository, dataset, and Supabase discovery | `AGENTS.md`, assessment brief, supplied CSVs, `.mcp.json` | `docs/agent-discovery.md` | **Inspected.** Six CSV schemas, counts, nulls, date ranges, key candidates, and missing workbook inputs documented. Supabase MCP read-only checks succeeded; no assessment tables or application-owned schema found. |
+| Repository, dataset, and Supabase discovery | `AGENTS.md`, assessment brief, supplied CSVs, `.mcp.json` | `docs/agent-discovery.md` | **Inspected.** Six CSV schemas, counts, nulls, date ranges, key candidates, and missing workbook inputs documented. Supabase MCP is connected; private `assessment_raw` schema was created after explicit approval. |
 | Definitions and unresolved inputs | Assessment brief and supplied cost data | `docs/assumptions.md`, later `docs/metric_definitions.md` | **Gaps documented.** `agent_salary` and `rules` sources are missing; no calculations depending on those rates should be finalized. |
 | Q1 daily agent productivity | Assessment brief, `agents`, `orders`, `order_logs` source datasets | `sql/q1_productivity.sql`, `deliverables/sql_results/` | **Not started.** Accept when daily attempt outcomes and hub summary reconcile to source events and are independently checked. |
 | Q2 Week 1/Week 2 utilisation | Assessment brief and source datasets | `sql/q2_utilisation.sql` | **Not started.** Accept when date boundaries, available-agent-day denominator, 40-attempt capacity, and 85% target are explicit and verified. |
@@ -49,7 +49,7 @@ These commands were run successfully. They report source headers, row counts, bl
 | Stage | Owner | Scope | Gate before proceeding |
 |---|---|---|---|
 | 0. Discovery and traceability | Orchestrator | Maintain discovery, assumptions, traceability, verified Supabase status, and staged ownership. | Confirm missing salary/rules inputs and source-of-truth definitions. |
-| 1. Data layer | Data Engineer (`agents/01-data-engineer.md`) | Reproducible inspection/validation scripts, data dictionary, quality report, review-only schema proposal at `sql/assessment_raw_schema.sql`, and guarded loader. | **Implemented locally and validated.** Schema proposal is unapplied; database import remains blocked pending explicit approval. |
+| 1. Data layer | Data Engineer (`agents/01-data-engineer.md`) | Reproducible inspection/validation scripts, data dictionary, quality report, applied schema migration, and guarded loader. | **Partially complete.** Migration `20261217203342` applied; all six target tables are empty. Import waits for a secure direct database URI in the local loader environment. |
 | 2. Q1–Q7 analysis | SQL Analyst (`agents/02-sql-analyst.md`) | Implement individual SQL files, definitions, exports, and independent metric checks. | Use only confirmed columns and rules; cost-dependent work remains blocked until inputs are available. |
 | 3. Q8–Q10 recommendations | Business Analyst (`agents/03-business-analyst.md`) | Build the hub-level hiring case, constrained budget, and early-warning plan from verified results. | Do not fabricate missing rates or expected benefits. |
 | 4. Dashboard | Dashboard Engineer (`agents/04-dashboard-engineer.md`) | Inspect available stack, then implement the dashboard against approved metrics. | Confirm tool/dependencies and that results match SQL outputs before sharing. |

@@ -21,7 +21,7 @@ No workbook or XLSX file was present. No root `agent.md` or `README.md` existed 
 
 ## Supabase inspection
 
-The configured Supabase MCP server responded to read-only metadata requests. `public` has no base tables. Other listed tables are in Supabase-managed `auth`, `realtime`, `storage`, and `vault` schemas; no assessment tables or application-owned schema were found. These managed schemas are outside the assessment and must not be modified. Server credentials and configuration values are not included in this report.
+The configured Supabase MCP server responded to metadata requests. The `public` schema has no base tables. On 2026-12-18, after explicit user approval, migration `20261217203342` created the private `assessment_raw` schema and six empty assessment tables. All have RLS enabled, with no `anon` or `authenticated` SELECT access. Supabase-managed `auth`, `realtime`, `storage`, and `vault` schemas were not modified. No assessment rows have yet been imported. Server credentials and configuration values are not included in this report.
 
 ## CSV inventory and data profile
 
@@ -46,3 +46,4 @@ All six CSVs are UTF-8/UTF-8-BOM-readable, have headers, and contain no fully du
 - Empty work areas do not imply that assessment deliverables or source files have been created.
 - A repeatable PowerShell CSV header/row/null check is recorded in `docs/requirements-traceability.md`.
 - The implemented Python validation suite reports no schema, key, foreign-key, domain, type, or forecast-window issues for the supplied CSVs.
+- A direct PostgreSQL connection URI is not configured in the agent environment, so the local file-based loader cannot yet transfer CSVs. The Supabase MCP connection itself remains available for SQL and metadata operations.
