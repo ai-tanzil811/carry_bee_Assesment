@@ -12,7 +12,7 @@
 - `prompts/00-run-orchestrator.md` through `prompts/05-final-review.md` — staged assessment prompts.
 - `deliverables/Data Analyst Technical Assessment.md` — assessment brief and business rules.
 - `data/raw/` — six supplied CSV datasets.
-- `data/processed/`, `data/exports/`, `sql/migrations/`, `sql/validation/`, `deliverables/reports/`, `deliverables/dashboard/`, `deliverables/presentation/`, `deliverables/sql_results/`, and `tests/` — work areas created for the requested structure; no analysis deliverables were present at discovery.
+- `data/processed/`, `data/exports/`, `sql/migrations/`, `sql/validation/`, `deliverables/reports/`, `deliverables/dashboard/`, `deliverables/presentation/`, `deliverables/sql_results/`, and `tests/` — work areas for assessment outputs; the dashboard now contains a Vercel API route and static client.
 - `scripts/` — now contains the source contract, read-only inspection/validation tools, and guarded loader; it originally contained only a placeholder.
 - `sql/` — contains the review-only raw schema proposal; the original folder contained only a placeholder.
 - `skills-lock.json` — skills lock/configuration file.
@@ -21,7 +21,12 @@ No workbook or XLSX file was present. No root `agent.md` or `README.md` existed 
 
 ## Supabase inspection
 
-The configured Supabase MCP server responded to metadata requests. The `public` schema has no base tables. On 2026-12-18, after explicit user approval, migration `20261217203342` created the private `assessment_raw` schema and six empty assessment tables. All have RLS enabled, with no `anon` or `authenticated` SELECT access. Supabase-managed `auth`, `realtime`, `storage`, and `vault` schemas were not modified. No assessment rows have yet been imported. Server credentials and configuration values are not included in this report.
+The configured Supabase MCP connection responds to queries, and the project URL matches the user-provided endpoint. On 2026-12-18, after explicit approval:
+
+- Migration `20261217203342` created the private `assessment_raw` schema and six empty raw tables with RLS enabled. Neither `anon` nor `authenticated` can select from those tables.
+- Migration `20261217204902` created six views in `public` for status and hub/day/week aggregate metrics. Only `anon` has SELECT on those views; raw IDs and COD fields are not projected.
+
+All six source tables remain empty. A direct PostgreSQL connection URI is not configured in the agent environment, so local CSV ingestion is pending. Supabase-managed `auth`, `realtime`, `storage`, and `vault` schemas were not modified. No credential values are recorded here.
 
 ## CSV inventory and data profile
 
@@ -47,3 +52,4 @@ All six CSVs are UTF-8/UTF-8-BOM-readable, have headers, and contain no fully du
 - A repeatable PowerShell CSV header/row/null check is recorded in `docs/requirements-traceability.md`.
 - The implemented Python validation suite reports no schema, key, foreign-key, domain, type, or forecast-window issues for the supplied CSVs.
 - A direct PostgreSQL connection URI is not configured in the agent environment, so the local file-based loader cannot yet transfer CSVs. The Supabase MCP connection itself remains available for SQL and metadata operations.
+- The Vercel dashboard integration is implemented locally but still needs Vercel environment configuration and deployment; no deployment has been run.

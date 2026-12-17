@@ -2,332 +2,370 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CarryBee Hub Operations Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="CarryBee delivery hub operations dashboard">
+    <title>CarryBee Hub Operations</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' }
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        :root {
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-        }
-        .dark {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-color: #334155;
-        }
-        body { background-color: var(--bg-color); color: var(--text-main); font-family: system-ui, -apple-system, sans-serif; }
-        .card { background-color: var(--card-bg); border-color: var(--border-color); }
+        :root { color-scheme: light; }
+        body { background: #f8fafc; color: #172033; font-family: system-ui, sans-serif; }
+        .card { background: white; border: 1px solid #e2e8f0; border-radius: 0.9rem; }
+        .chart-wrap { height: 19rem; }
+        th, td { padding: 0.7rem 0.8rem; text-align: left; white-space: nowrap; }
+        th { color: #64748b; font-size: 0.72rem; text-transform: uppercase; }
+        td { border-top: 1px solid #f1f5f9; font-size: 0.86rem; }
+        .muted { color: #64748b; }
     </style>
 </head>
-<body class="min-h-screen">
-    <!-- Header -->
-    <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-xl">🐝 CB</div>
-                <div>
-                    <h1 class="text-xl font-bold">CarryBee Operations & Hub Performance</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Metro City Delivery Hubs | Assessment Period: Oct 13 - Oct 26, 2026</p>
-                </div>
+<body>
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-bold">CarryBee Operations Dashboard</h1>
+                <p class="text-sm muted">Metro City hubs · 13–26 Oct 2026 · Forecast through 23 Nov 2026</p>
             </div>
-            <div class="flex items-center space-x-4">
-                <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 text-sm font-medium">🌙 Theme</button>
-                <div class="text-right hidden sm:block">
-                    <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">● Live Analysis Model</div>
-                    <div class="text-xs text-slate-500">6 Hubs | 64 Agents</div>
-                </div>
+            <div class="text-sm text-right">
+                <div id="connection-status" role="status" aria-live="polite">Connecting to Supabase…</div>
+                <div id="last-checked" class="muted text-xs"></div>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <!-- KPI Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Delivered Orders</div>
-                <div class="text-3xl font-bold mt-2 text-blue-600 dark:text-blue-400">22,789</div>
-                <div class="text-xs text-slate-500 mt-1">Across 12 operating days (W1 & W2)</div>
-            </div>
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Peak Hub Utilisation</div>
-                <div class="text-3xl font-bold mt-2 text-amber-600 dark:text-amber-400">95.87%</div>
-                <div class="text-xs text-slate-500 mt-1">Hillcrest (H04) in Week 2 (Target: 85%)</div>
-            </div>
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Week 2 Holds</div>
-                <div class="text-3xl font-bold mt-2 text-rose-600 dark:text-rose-400">1,679</div>
-                <div class="text-xs text-slate-500 mt-1">Riverside accounts for 874 holds</div>
-            </div>
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Recommended Hiring</div>
-                <div class="text-3xl font-bold mt-2 text-emerald-600 dark:text-emerald-400">+4 Agents</div>
-                <div class="text-xs text-slate-500 mt-1">H01 Greenfield (+2) & H04 Hillcrest (+2)</div>
-            </div>
+    <main class="max-w-7xl mx-auto px-4 py-7 space-y-6">
+        <section class="flex flex-wrap items-center justify-between gap-3">
+            <label for="hub-filter" class="font-medium">Filter hub</label>
+            <select id="hub-filter" class="rounded-lg border border-slate-300 bg-white px-3 py-2" disabled>
+                <option value="all">All hubs</option>
+            </select>
+            <p class="text-xs muted">Utilisation = assigned attempts ÷ (available agents × 7 days × 40 attempts).</p>
+        </section>
+
+        <div id="error-panel" class="hidden rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800" role="alert"></div>
+        <div id="empty-panel" class="hidden rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900" role="status">
+            Supabase is connected, but the assessment tables contain no source rows yet. Import and validate the datasets to populate this dashboard.
         </div>
 
-        <!-- Hub Filter & Overview Charts -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Utilisation Chart -->
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold">Hub Utilisation: Week 1 vs Week 2</h3>
-                    <span class="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 px-2.5 py-1 rounded font-medium">Target: 85% (34 attempts/day)</span>
-                </div>
-                <div class="relative h-72">
-                    <canvas id="utilisationChart"></canvas>
-                </div>
-            </div>
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="Key metrics">
+            <article class="card p-5"><p class="muted text-sm">Delivered events</p><p id="kpi-delivered" class="text-3xl font-bold mt-2">—</p><p class="muted text-xs">Event count, not unique orders</p></article>
+            <article class="card p-5"><p class="muted text-sm">Peak Week 2 utilisation</p><p id="kpi-utilisation" class="text-3xl font-bold mt-2">—</p><p class="muted text-xs">Compared with the 85% planning target</p></article>
+            <article class="card p-5"><p class="muted text-sm">Week 2 holds</p><p id="kpi-holds" class="text-3xl font-bold mt-2">—</p><p class="muted text-xs">Hold events across all hubs</p></article>
+            <article class="card p-5"><p class="muted text-sm">Largest forecast staffing gap</p><p id="kpi-gap" class="text-3xl font-bold mt-2">—</p><p class="muted text-xs">Peak hub/week gap in agents</p></article>
+        </section>
 
-            <!-- Deliveries per Agent Chart -->
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold">Average Daily Deliveries per Agent</h3>
-                    <span class="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 px-2.5 py-1 rounded font-medium">Standard Capacity: 40</span>
-                </div>
-                <div class="relative h-72">
-                    <canvas id="productivityChart"></canvas>
-                </div>
-            </div>
-        </div>
+        <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <article class="card p-5">
+                <h2 class="font-semibold text-lg mb-1">Hub utilisation · Week 1 vs Week 2</h2>
+                <p class="muted text-xs mb-3">Percent of standard attempt capacity; target 85%.</p>
+                <div class="chart-wrap"><canvas id="utilisation-chart" aria-label="Hub utilisation chart"></canvas></div>
+            </article>
+            <article class="card p-5">
+                <h2 class="font-semibold text-lg mb-1">Daily attempts and delivery events</h2>
+                <p class="muted text-xs mb-3">Daily event totals for the selected hub or all hubs.</p>
+                <div class="chart-wrap"><canvas id="daily-chart" aria-label="Daily productivity chart"></canvas></div>
+            </article>
+            <article class="card p-5">
+                <h2 class="font-semibold text-lg mb-1">Four-week staffing gap</h2>
+                <p class="muted text-xs mb-3">Forecast attempts use the observed historical attempts-per-order factor.</p>
+                <div class="chart-wrap"><canvas id="forecast-chart" aria-label="Forecast staffing gap chart"></canvas></div>
+            </article>
+            <article class="card p-5">
+                <h2 class="font-semibold text-lg mb-1">Final outcomes of previously held orders</h2>
+                <p class="muted text-xs mb-3">Each held order is counted once using its latest chronological event.</p>
+                <div class="chart-wrap"><canvas id="outcomes-chart" aria-label="Held order outcomes chart"></canvas></div>
+            </article>
+        </section>
 
-        <!-- Second Row: Cost & Forecast -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Cost per Delivered Order -->
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold">Cost per Delivered Order (BDT)</h3>
-                    <span class="text-xs bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 px-2.5 py-1 rounded font-medium">Includes Salary & Penalties</span>
-                </div>
-                <div class="relative h-72">
-                    <canvas id="costChart"></canvas>
-                </div>
+        <section class="card p-5 space-y-3">
+            <div>
+                <h2 class="font-semibold text-lg">Hub performance · Week 2</h2>
+                <p class="muted text-xs">Hub-level aggregates only; no agent or order identifiers are exposed.</p>
             </div>
-
-            <!-- Forecast Staffing Needs -->
-            <div class="card p-6 rounded-xl border shadow-sm">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold">4-Week Staffing Forecast Gaps</h3>
-                    <span class="text-xs bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200 px-2.5 py-1 rounded font-medium">Oct 27 - Nov 23</span>
-                </div>
-                <div class="relative h-72">
-                    <canvas id="forecastChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- Data Tables Section -->
-        <div class="card p-6 rounded-xl border shadow-sm space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h3 class="text-lg font-bold">Hub Performance Summary & Recommendations</h3>
-                    <p class="text-sm text-slate-500">Comprehensive view of operational metrics and strategic hiring decisions.</p>
-                </div>
-                <div class="flex space-x-2">
-                    <button onclick="showTable('summary')" id="btn-summary" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">Hub Summary</button>
-                    <button onclick="showTable('agents')" id="btn-agents" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">High-Return Agents</button>
-                </div>
-            </div>
-
-            <!-- Hub Summary Table -->
-            <div id="table-summary" class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-500 uppercase">
-                            <th class="py-3 px-4">Hub ID</th>
-                            <th class="py-3 px-4">Hub Name</th>
-                            <th class="py-3 px-4">Cluster</th>
-                            <th class="py-3 px-4">Active Agents</th>
-                            <th class="py-3 px-4">W2 Utilisation</th>
-                            <th class="py-3 px-4">W2 Holds</th>
-                            <th class="py-3 px-4">Agent-Side Hold %</th>
-                            <th class="py-3 px-4">Hiring Rec.</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        <tr><td class="py-3 px-4 font-medium">H01</td><td class="py-3 px-4">Greenfield</td><td class="py-3 px-4">North</td><td class="py-3 px-4">10</td><td class="py-3 px-4 text-amber-600 font-semibold">88.64% (YES)</td><td class="py-3 px-4">168</td><td class="py-3 px-4">7.74%</td><td class="py-3 px-4"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded font-semibold">+2 Agents</span></td></tr>
-                        <tr><td class="py-3 px-4 font-medium">H02</td><td class="py-3 px-4">Lakeview</td><td class="py-3 px-4">West</td><td class="py-3 px-4">11</td><td class="py-3 px-4 text-emerald-600">56.17% (NO)</td><td class="py-3 px-4">123</td><td class="py-3 px-4">8.13%</td><td class="py-3 px-4"><span class="bg-slate-100 text-slate-800 text-xs px-2 py-0.5 rounded font-semibold">Transfer Out (-1)</span></td></tr>
-                        <tr><td class="py-3 px-4 font-medium">H03</td><td class="py-3 px-4">Riverside</td><td class="py-3 px-4">East</td><td class="py-3 px-4">12</td><td class="py-3 px-4 text-amber-600 font-semibold">90.80% (YES)</td><td class="py-3 px-4">874</td><td class="py-3 px-4">13.62%</td><td class="py-3 px-4"><span class="bg-slate-100 text-slate-800 text-xs px-2 py-0.5 rounded font-semibold">Maintain</span></td></tr>
-                        <tr><td class="py-3 px-4 font-medium">H04</td><td class="py-3 px-4">Hillcrest</td><td class="py-3 px-4">South</td><td class="py-3 px-4">9</td><td class="py-3 px-4 text-rose-600 font-bold">95.87% (YES)</td><td class="py-3 px-4">182</td><td class="py-3 px-4">5.49%</td><td class="py-3 px-4"><span class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded font-semibold">+2 Agents</span></td></tr>
-                        <tr><td class="py-3 px-4 font-medium">H05</td><td class="py-3 px-4">Brookside</td><td class="py-3 px-4">West</td><td class="py-3 px-4">11</td><td class="py-3 px-4 text-emerald-600">71.49% (NO)</td><td class="py-3 px-4">186</td><td class="py-3 px-4">8.60%</td><td class="py-3 px-4"><span class="bg-slate-100 text-slate-800 text-xs px-2 py-0.5 rounded font-semibold">Maintain</span></td></tr>
-                        <tr><td class="py-3 px-4 font-medium">H06</td><td class="py-3 px-4">Westwood</td><td class="py-3 px-4">North</td><td class="py-3 px-4">9</td><td class="py-3 px-4 text-emerald-600">80.36% (NO)</td><td class="py-3 px-4">146</td><td class="py-3 px-4">8.90%</td><td class="py-3 px-4"><span class="bg-slate-100 text-slate-800 text-xs px-2 py-0.5 rounded font-semibold">Maintain</span></td></tr>
-                    </tbody>
+            <div class="overflow-x-auto">
+                <table class="w-full" aria-label="Hub performance summary">
+                    <thead><tr><th>Hub</th><th>Available agents</th><th>Attempts</th><th>Capacity attempts</th><th>Utilisation</th><th>Holds</th><th>Agent-side hold share</th><th>Peak forecast gap</th></tr></thead>
+                    <tbody id="hub-table"><tr><td colspan="8" class="muted">Waiting for data…</td></tr></tbody>
                 </table>
             </div>
+        </section>
 
-            <!-- High Return Agents Table (Hidden by default) -->
-            <div id="table-agents" class="overflow-x-auto hidden">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="border-b border-slate-200 dark:border-slate-700 text-xs text-slate-500 uppercase">
-                            <th class="py-3 px-4">Agent ID</th>
-                            <th class="py-3 px-4">Agent Name</th>
-                            <th class="py-3 px-4">Hub ID</th>
-                            <th class="py-3 px-4">Tenure (Days)</th>
-                            <th class="py-3 px-4">Assigned Orders</th>
-                            <th class="py-3 px-4">Returned Orders</th>
-                            <th class="py-3 px-4">Return Ratio</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        <tr><td class="py-3 px-4 font-medium">A1045</td><td class="py-3 px-4">Belis Rowntree</td><td class="py-3 px-4">H05 (Brookside)</td><td class="py-3 px-4">463</td><td class="py-3 px-4">335</td><td class="py-3 px-4">94</td><td class="py-3 px-4 text-rose-600 font-bold">28.06%</td></tr>
-                        <tr><td class="py-3 px-4 font-medium">A1046</td><td class="py-3 px-4">Coris Halvorsen</td><td class="py-3 px-4">H05 (Brookside)</td><td class="py-3 px-4">647</td><td class="py-3 px-4">393</td><td class="py-3 px-4">91</td><td class="py-3 px-4 text-rose-600 font-bold">23.16%</td></tr>
-                        <tr><td class="py-3 px-4 font-medium">A1047</td><td class="py-3 px-4">Wenian Vantell</td><td class="py-3 px-4">H05 (Brookside)</td><td class="py-3 px-4">526</td><td class="py-3 px-4">380</td><td class="py-3 px-4">72</td><td class="py-3 px-4 text-rose-600 font-bold">18.95%</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <article class="card p-5">
+                <h2 class="font-semibold text-lg mb-3">Top Week 2 hold reasons</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full" aria-label="Top hold reasons">
+                        <thead><tr><th>Hub</th><th>Reason</th><th>Count</th><th>Share of hub holds</th></tr></thead>
+                        <tbody id="holds-table"><tr><td colspan="4" class="muted">Waiting for data…</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+            <article class="card p-5">
+                <h2 class="font-semibold text-lg mb-3">Held-order outcomes</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full" aria-label="Held order outcomes">
+                        <thead><tr><th>Hub</th><th>Held orders</th><th>Delivered</th><th>Returned</th><th>Still held</th></tr></thead>
+                        <tbody id="outcomes-table"><tr><td colspan="5" class="muted">Waiting for data…</td></tr></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
 
-        <!-- Footer Notes -->
-        <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-200 dark:border-slate-800">
-            CarryBee Data Analyst Technical Assessment | Developed with Python, SQLite, Tailwind CSS & Chart.js | Open without login
-        </footer>
+        <section class="card p-5 border-l-4 border-amber-400">
+            <h2 class="font-semibold">Cost per delivered order</h2>
+            <p class="muted text-sm mt-1">Not displayed: the source salary/allowance and rules inputs are incomplete. Do not treat cost estimates as final until those inputs are imported and validated.</p>
+        </section>
     </main>
 
+    <footer class="max-w-7xl mx-auto px-4 py-6 text-xs muted">
+        Dashboard data is served from read-only aggregate Supabase views. Capacity denominator: available agents × 7 calendar days × 40 attempts/day.
+    </footer>
+
     <script>
-        // Toggle Dark Mode
-        function toggleDarkMode() {
-            document.documentElement.classList.toggle('dark');
+        const viewNames = {
+            status: "dashboard_data_status",
+            weekly: "dashboard_hub_weekly",
+            daily: "dashboard_daily_hub_productivity",
+            holds: "dashboard_week2_hold_reasons",
+            outcomes: "dashboard_held_order_outcomes",
+            forecast: "dashboard_forecast_staffing"
+        };
+        const charts = {};
+        let dashboardData = null;
+
+        async function fetchView(viewName) {
+            const response = await fetch("/api/dashboard?view=" + encodeURIComponent(viewName));
+            const body = await response.json();
+            if (!response.ok) {
+                throw new Error(body.error || "Dashboard data could not be retrieved.");
+            }
+            if (!Array.isArray(body)) {
+                throw new Error("The dashboard API returned an unexpected response.");
+            }
+            return body;
         }
 
-        // Switch Table view
-        function showTable(type) {
-            const sumTable = document.getElementById('table-summary');
-            const agentTable = document.getElementById('table-agents');
-            const btnSum = document.getElementById('btn-summary');
-            const btnAgent = document.getElementById('btn-agents');
+        function selectedHub() {
+            return document.getElementById("hub-filter").value;
+        }
 
-            if (type === 'summary') {
-                sumTable.classList.remove('hidden');
-                agentTable.classList.add('hidden');
-                btnSum.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white';
-                btnAgent.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
-            } else {
-                sumTable.classList.add('hidden');
-                agentTable.classList.remove('hidden');
-                btnAgent.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white';
-                btnSum.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+        function filtered(rows) {
+            const hubId = selectedHub();
+            return hubId === "all" ? rows : rows.filter((row) => row.hub_id === hubId);
+        }
+
+        function formatNumber(value, digits = 0) {
+            if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+            return Number(value).toLocaleString(undefined, {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits
+            });
+        }
+
+        function setTableRows(tableId, rows, columns, emptyMessage) {
+            const body = document.getElementById(tableId);
+            body.replaceChildren();
+            if (rows.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = columns.length;
+                cell.className = "muted";
+                cell.textContent = emptyMessage;
+                row.appendChild(cell);
+                body.appendChild(row);
+                return;
+            }
+            for (const item of rows) {
+                const row = document.createElement("tr");
+                for (const column of columns) {
+                    const cell = document.createElement("td");
+                    cell.textContent = column(item);
+                    row.appendChild(cell);
+                }
+                body.appendChild(row);
             }
         }
 
-        // Charts configuration
-        const hubs = ['Greenfield', 'Lakeview', 'Riverside', 'Hillcrest', 'Brookside', 'Westwood'];
+        function renderChart(id, config, hasRows) {
+            if (charts[id]) charts[id].destroy();
+            const canvas = document.getElementById(id);
+            const parent = canvas.parentElement;
+            let empty = parent.querySelector(".chart-empty");
+            if (!hasRows) {
+                canvas.classList.add("hidden");
+                if (!empty) {
+                    empty = document.createElement("p");
+                    empty.className = "chart-empty muted h-full flex items-center justify-center";
+                    empty.textContent = "No data for this selection.";
+                    parent.appendChild(empty);
+                }
+                return;
+            }
+            canvas.classList.remove("hidden");
+            if (empty) empty.remove();
+            charts[id] = new Chart(canvas, config);
+        }
 
-        // Utilisation Chart
-        const ctxUtil = document.getElementById('utilisationChart').getContext('2d');
-        new Chart(ctxUtil, {
-            type: 'bar',
-            data: {
-                labels: hubs,
-                datasets: [
-                    {
-                        label: 'Week 1 Utilisation (%)',
-                        data: [68.75, 53.47, 67.89, 77.10, 65.68, 74.21],
-                        backgroundColor: '#93c5fd'
-                    },
-                    {
-                        label: 'Week 2 Utilisation (%)',
-                        data: [88.64, 56.17, 90.80, 95.87, 71.49, 80.36],
-                        backgroundColor: '#2563eb'
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, max: 100 }
+        function renderDashboard() {
+            if (!dashboardData) return;
+            const weekly = filtered(dashboardData.weekly);
+            const daily = filtered(dashboardData.daily);
+            const holds = filtered(dashboardData.holds).filter((row) => Number(row.reason_rank) <= 2);
+            const outcomes = filtered(dashboardData.outcomes);
+            const forecast = filtered(dashboardData.forecast);
+            const weekTwo = weekly.filter((row) => row.week_label === "Week 2");
+
+            document.getElementById("kpi-delivered").textContent =
+                formatNumber(daily.reduce((sum, row) => sum + Number(row.delivered_events || 0), 0));
+            const peakUtilisation = weekTwo.reduce(
+                (peak, row) => row.utilisation_pct === null ? peak : Math.max(peak, Number(row.utilisation_pct)),
+                0
+            );
+            document.getElementById("kpi-utilisation").textContent =
+                weekTwo.length ? formatNumber(peakUtilisation, 2) + "%" : "—";
+            document.getElementById("kpi-holds").textContent =
+                formatNumber(weekTwo.reduce((sum, row) => sum + Number(row.hold_events || 0), 0));
+            const positiveGaps = forecast.map((row) => Number(row.staffing_gap)).filter((gap) => gap > 0);
+            document.getElementById("kpi-gap").textContent =
+                positiveGaps.length ? formatNumber(Math.max(...positiveGaps)) : (forecast.length ? "0" : "—");
+
+            const hubLabels = [...new Map(weekly.map((row) => [row.hub_id, row.hub_name])).entries()];
+            const hubs = hubLabels.filter(([hubId]) => selectedHub() === "all" || hubId === selectedHub());
+            const utilizationDatasets = ["Week 1", "Week 2"].map((week, index) => ({
+                label: week + " utilisation",
+                data: hubs.map(([hubId]) => {
+                    const row = weekly.find((item) => item.hub_id === hubId && item.week_label === week);
+                    return row && row.utilisation_pct !== null ? Number(row.utilisation_pct) : null;
+                }),
+                backgroundColor: index === 0 ? "#93c5fd" : "#2563eb"
+            }));
+            renderChart("utilisation-chart", {
+                type: "bar",
+                data: { labels: hubs.map(([, hubName]) => hubName), datasets: utilizationDatasets },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 100 } } }
+            }, hubs.length > 0);
+
+            const dayLabels = [...new Set(daily.map((row) => row.work_date))].sort();
+            const dailyDatasets = [
+                { label: "Assigned attempts", field: "attempts", color: "#2563eb" },
+                { label: "Delivered events", field: "delivered_events", color: "#10b981" }
+            ].map((metric) => ({
+                label: metric.label,
+                data: dayLabels.map((day) => daily
+                    .filter((row) => row.work_date === day)
+                    .reduce((sum, row) => sum + Number(row[metric.field] || 0), 0)),
+                borderColor: metric.color,
+                backgroundColor: metric.color,
+                tension: 0.2
+            }));
+            renderChart("daily-chart", {
+                type: "line",
+                data: { labels: dayLabels, datasets: dailyDatasets },
+                options: { responsive: true, maintainAspectRatio: false }
+            }, dayLabels.length > 0);
+
+            const forecastWeeks = [...new Set(forecast.map((row) => row.week_start))].sort();
+            const forecastDatasets = hubs.map(([hubId, hubName], index) => ({
+                label: hubName,
+                data: forecastWeeks.map((week) => {
+                    const row = forecast.find((item) => item.hub_id === hubId && item.week_start === week);
+                    return row ? Number(row.staffing_gap) : null;
+                }),
+                borderColor: ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#0891b2"][index % 6],
+                tension: 0.2
+            }));
+            renderChart("forecast-chart", {
+                type: "line",
+                data: { labels: forecastWeeks, datasets: forecastDatasets },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: "Agents (negative = surplus)" } } } }
+            }, forecastWeeks.length > 0 && forecastDatasets.length > 0);
+
+            renderChart("outcomes-chart", {
+                type: "bar",
+                data: {
+                    labels: outcomes.map((row) => row.hub_name),
+                    datasets: [
+                        { label: "Delivered", data: outcomes.map((row) => Number(row.finally_delivered)), backgroundColor: "#10b981" },
+                        { label: "Returned", data: outcomes.map((row) => Number(row.finally_returned)), backgroundColor: "#ef4444" },
+                        { label: "Still held", data: outcomes.map((row) => Number(row.still_on_hold)), backgroundColor: "#f59e0b" }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+            }, outcomes.length > 0);
+
+            const holdByHub = new Map(holds.map((row) => [row.hub_id, row]));
+            const forecastByHub = new Map();
+            for (const row of forecast) {
+                const current = forecastByHub.get(row.hub_id);
+                if (!current || Number(row.staffing_gap) > current.gap) {
+                    forecastByHub.set(row.hub_id, { gap: Number(row.staffing_gap), hubName: row.hub_name });
                 }
             }
-        });
+            setTableRows("hub-table", weekTwo, [
+                (row) => row.hub_id + " · " + row.hub_name,
+                (row) => formatNumber(row.available_agents),
+                (row) => formatNumber(row.attempts),
+                (row) => formatNumber(row.capacity_attempts),
+                (row) => row.utilisation_pct === null ? "—" : formatNumber(row.utilisation_pct, 2) + "%",
+                (row) => formatNumber(row.hold_events),
+                (row) => holdByHub.has(row.hub_id) ? formatNumber(holdByHub.get(row.hub_id).agent_side_share_pct, 2) + "%" : "—",
+                (row) => forecastByHub.has(row.hub_id) ? formatNumber(forecastByHub.get(row.hub_id).gap) : "—"
+            ], "No hub metrics available.");
 
-        // Productivity Chart
-        const ctxProd = document.getElementById('productivityChart').getContext('2d');
-        new Chart(ctxProd, {
-            type: 'bar',
-            data: {
-                labels: hubs,
-                datasets: [{
-                    label: 'Avg Deliveries / Agent / Day',
-                    data: [27.14, 20.14, 21.08, 30.88, 23.20, 27.63],
-                    backgroundColor: '#10b981'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, max: 40 }
-                }
-            }
-        });
+            setTableRows("holds-table", holds, [
+                (row) => row.hub_name,
+                (row) => row.hold_reason,
+                (row) => formatNumber(row.reason_count),
+                (row) => row.total_holds ? formatNumber(Number(row.reason_count) * 100 / Number(row.total_holds), 2) + "%" : "—"
+            ], "No Week 2 hold reasons available.");
 
-        // Cost Chart
-        const ctxCost = document.getElementById('costChart').getContext('2d');
-        new Chart(ctxCost, {
-            type: 'bar',
-            data: {
-                labels: hubs,
-                datasets: [
-                    {
-                        label: 'Week 1 Cost per Order (BDT)',
-                        data: [31.81, 38.68, 54.73, 30.23, 41.28, 28.40],
-                        backgroundColor: '#cbd5e1'
-                    },
-                    {
-                        label: 'Week 2 Cost per Order (BDT)',
-                        data: [25.46, 37.77, 46.24, 25.19, 38.54, 27.87],
-                        backgroundColor: '#f59e0b'
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            }
-        });
+            setTableRows("outcomes-table", outcomes, [
+                (row) => row.hub_name,
+                (row) => formatNumber(row.held_orders),
+                (row) => formatNumber(row.finally_delivered) + (row.delivered_share_pct === null ? "" : " (" + formatNumber(row.delivered_share_pct, 1) + "%)"),
+                (row) => formatNumber(row.finally_returned) + (row.returned_share_pct === null ? "" : " (" + formatNumber(row.returned_share_pct, 1) + "%)"),
+                (row) => formatNumber(row.still_on_hold) + (row.still_on_hold_share_pct === null ? "" : " (" + formatNumber(row.still_on_hold_share_pct, 1) + "%)")
+            ], "No held-order outcomes available.");
+        }
 
-        // Forecast Chart
-        const ctxFc = document.getElementById('forecastChart').getContext('2d');
-        new Chart(ctxFc, {
-            type: 'line',
-            data: {
-                labels: ['Week 1 (Oct 27)', 'Week 2 (Nov 3)', 'Week 3 (Nov 10)', 'Week 4 (Nov 17)'],
-                datasets: [
-                    { label: 'Greenfield Gap', data: [2, 2, 3, 2], borderColor: '#3b82f6', tension: 0.1 },
-                    { label: 'Hillcrest Gap', data: [2, 2, 3, 2], borderColor: '#ef4444', tension: 0.1 },
-                    { label: 'Riverside Gap', data: [-1, -1, -1, -1], borderColor: '#10b981', tension: 0.1 },
-                    { label: 'Lakeview Gap', data: [-3, -3, -3, -3], borderColor: '#8b5cf6', tension: 0.1 }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: false }
+        async function loadDashboard() {
+            const status = document.getElementById("connection-status");
+            const errorPanel = document.getElementById("error-panel");
+            const emptyPanel = document.getElementById("empty-panel");
+            errorPanel.classList.add("hidden");
+            try {
+                const [statusRows, weekly, daily, holds, outcomes, forecast] = await Promise.all(
+                    Object.values(viewNames).map(fetchView)
+                );
+                const dataLoaded = statusRows.length > 0 && statusRows[0].is_loaded === true;
+                dashboardData = {
+                    weekly: dataLoaded ? weekly : [],
+                    daily: dataLoaded ? daily : [],
+                    holds: dataLoaded ? holds : [],
+                    outcomes: dataLoaded ? outcomes : [],
+                    forecast: dataLoaded ? forecast : []
+                };
+                const hubs = [...new Map(dashboardData.weekly.map((row) => [row.hub_id, row.hub_name])).entries()];
+                const filter = document.getElementById("hub-filter");
+                for (const [hubId, hubName] of hubs) {
+                    const option = document.createElement("option");
+                    option.value = hubId;
+                    option.textContent = hubId + " · " + hubName;
+                    filter.appendChild(option);
                 }
+                filter.disabled = hubs.length === 0;
+                emptyPanel.classList.toggle("hidden", dataLoaded);
+                status.textContent = dataLoaded ? "Connected · aggregate data loaded" : "Connected · waiting for source data";
+                document.getElementById("last-checked").textContent = "Last checked " + new Date().toLocaleString();
+                renderDashboard();
+            } catch (error) {
+                status.textContent = "Connection error";
+                errorPanel.textContent = error instanceof Error ? error.message : "Dashboard data could not be loaded.";
+                errorPanel.classList.remove("hidden");
             }
-        });
+        }
+
+        document.getElementById("hub-filter").addEventListener("change", renderDashboard);
+        loadDashboard();
     </script>
 </body>
 </html>

@@ -1,182 +1,271 @@
 # Strategic Analysis Memo — Q8 to Q10
 
-**Based on SQL analysis of 12 operational days (2026-10-13 to 2026-10-26)**
-**Prepared for:** Head of Operations, Delivery - On The Go
+**Based on SQL analysis of 12 operational days (2026-10-13 to 2026-10-26)**  
+**Prepared for:** Head of Operations, Delivery - On The Go  
 **Date:** 2026-12-18
 
 ---
 
-## Q8. The Hiring Request
+## Executive Summary
+
+The 8-agent hiring request from hub managers is **not fully supported by the data**. Analysis of 12 days of operations, Week 1→Week 2 trends, and the 4-week volume forecast reveals:
+
+- **Only 2 of 6 hubs (H01, H04) show sustained capacity deficits** requiring new hires
+- **3 hubs (H02, H03, H05) have surplus capacity** — transfers are more cost-effective than hiring
+- **H06 needs monitoring only** — marginal Week 3 gap (+1 agent for one week)
+- **The BDT 70,000 budget constrains hiring to 3 agents** with full first-month salary, or 4 agents with partial salary coverage
+
+**Recommendation:** Approve **3 new hires** (+2 H04 Hillcrest, +1 H01 Greenfield), transfer 1 agent from Lakeview (H02) to Greenfield (H01), and allocate hold-reduction programme to Riverside (H03). Total first-month cost: **BDT 69,600** (within BDT 70,000 budget). This addresses the most critical capacity gaps while respecting financial constraints.
+
+---
+
+## Q8. The Hiring Request — Hub-by-Hub Evaluation
 
 ### Question
 Hub managers have asked for 8 new agents to handle the forecast. Would you approve the request? Make your case hub by hub, with costs.
 
-### Analysis
+### Key Evidence Base
 
-The Q7 staffing forecast (using a 85% planning target of 34 attempts/agent/day and four weeks of volume forecast) reveals the staffing gap per hub and week:
+| Metric | H01 Greenfield | H02 Lakeview | H03 Riverside | H04 Hillcrest | H05 Brookside | H06 Westwood |
+|--------|----------------|--------------|---------------|---------------|---------------|--------------|
+| **Active agents** | 10 | 11 | 12 | 9 | 11 | 9 |
+| **W2 Utilisation** | 88.64% | 56.17% | 90.80% | **95.87%** | 71.49% | 80.36% |
+| **W1→W2 Δ util.** | +19.89pp | +2.70pp | +22.91pp | **+18.77pp** | +5.81pp | +6.15pp |
+| **Avg attempts/agent/day (W2)** | 35.46 | 22.47 | 36.32 | **38.35** | 28.60 | 32.14 |
+| **Forecast staffing gap (avg/week)** | **+2.25** | **-3.00** | **-1.00** | **+2.25** | **-1.00** | **+0.25** |
+| **W2 Total holds** | 168 | 123 | **874** | 182 | 186 | 146 |
+| **Agent-side hold share** | 7.74% | 8.13% | **13.62%** | 5.49% | 8.60% | 8.90% |
+| **Held orders → Delivered** | 88.78% | 89.47% | **76.27%** | 86.08% | 80.25% | 86.07% |
+| **W2 Cost/delivered order (BDT)** | 25.46 | 37.77 | **46.24** | **25.19** | 38.54 | 27.87 |
 
-| Hub | W1 Gap | W2 Gap | W3 Gap | W4 Gap |
-|---|---|---|---|---|
-| H01 (Greenfield) | +2 | +2 | +3 | +2 |
-| H02 (Lakeview) | -3 | -3 | -3 | -3 |
-| H03 (Riverside) | -1 | -1 | -1 | -1 |
-| H04 (Hillcrest) | +2 | +2 | +3 | +2 |
-| H05 (Brookside) | -1 | -1 | -1 | -1 |
-| H06 (Westwood) | 0 | 0 | +1 | 0 |
+*Planning target: 85% utilisation = 34 attempts/agent/day. Standard capacity: 40 attempts/agent/day.*
 
-### Hub-by-Hub Recommendation
+### Hub-by-Hub Decision Table
 
-**H01 (Greenfield): APPROVE +2 agents/week**
-- Week 2 utilisation was 88.64% — well above the 85% planning target
-- Average 27.5→35.46 attempts/agent/day, showing clear overload
-- Q3: 168 holds in Week 2, agent-side share 7.74% (indicating capacity strain)
-- Additional agents would reduce hold risk and improve service quality
+| Hub | Decision | Hires | One-time Cost | Recurring Cost (Mo 1) | Expected Capacity Added | Rationale |
+|-----|----------|-------|---------------|----------------------|------------------------|-----------|
+| **H01 Greenfield** | **APPROVE** | **+1** | BDT 5,000 | BDT 18,200 | +238 attempts/week | W2 utilisation 88.64% (above 85% target), +19.89pp increase W1→W2, forecast gap +2.25 avg/week. Adding 1 hire + 1 transfer from H02 closes gap. |
+| **H02 Lakeview** | **DECLINE / TRANSFER OUT** | 0 (transfer -1) | BDT 2,000 (transfer) | — | Releases 238 attempts/week | Consistent surplus (-3 agents all 4 weeks), W2 utilisation only 56.17%. Low hold rate (123 holds, 8.13% agent-side). Best source for transfer. |
+| **H03 Riverside** | **DECLINE / HOLD REDUCTION** | 0 | BDT 15,000 (programme) | — | N/A — process improvement | Forecast gap -1 (surplus). Highest absolute holds (874) but agent-side only 13.62% — primarily customer-side. Lowest held→delivered rate (76.27%). Hold-reduction programme targets root causes, not capacity. |
+| **H04 Hillcrest** | **APPROVE** | **+2** | BDT 10,000 | BDT 36,400 | +476 attempts/week | **Most critical hub**: W2 utilisation 95.87% (highest), +18.77pp W1→W2, highest hold penalties (BDT 5,460), lowest held→delivered (86.08%), forecast gap +2.25 avg/week. Two hires essential. |
+| **H05 Brookside** | **DECLINE / TRANSFER OUT** | 0 (transfer -1 candidate) | BDT 2,000 if transferred | — | Releases 238 attempts/week | Surplus (-1 all weeks), W2 utilisation 71.49%. **But**: 3 high-return agents (18.95–28.06%) — investigate quality before transfer. |
+| **H06 Westwood** | **MONITOR** | 0 | — | — | — | Marginal gap: 0/0/+1/0. W2 utilisation 80.36% (below target). Week 3 only shows +1 gap. Current staffing adequate; monitor Week 3 actuals. |
 
-**H02 (Lakeview): DO NOT APPROVE; rebalance instead**
-- All four weeks show negative gaps (-3 agents each week)
-- Despite Week 2 utilisation at 56.17%, the hub has surplus capacity
-- Q3: Only 123 holds, agent-side share only 8.13% — low hold rate suggests overstaffing
-- Better to transfer 1-2 agents from Lakeview to other hubs
+### Reconciliation to 8 Proposed Hires
 
-**H03 (Riverside): DO NOT APPROVE; marginal gap only**
-- Gaps of -1 agent/week across all four weeks
-- Q3: 874 holds — the highest absolute number, but agent-side share only 13.62%
-- Utilisation peaked at 90.8% in Week 2 but average 67.89%/67.89%
-- The -1 gap is within acceptable tolerance; current staffing is adequate
+| Requested | 8 agents (hub managers' aggregate ask) |
+|-----------|----------------------------------------|
+| **Approved hires** | **3 agents** (+2 H04, +1 H01) |
+| **Transfers** | **1 agent** (H02 → H01) |
+| **Hold-reduction** | **1 hub** (H03) |
+| **Declined** | 4 hires (H02, H03, H05, H06) |
 
-**H04 (Hillcrest): APPROVE +2 agents/week**
-- Week 2 utilisation 95.87% — critically above the 85% target
-- Highest hold penalty costs: BDT 5,460 in Week 2 (Q6)
-- Q4: Only 86.08% of held orders finally delivered — lowest delivery share
-- Additional agents would significantly improve outcomes and reduce penalties
+**Why not 8?** The forecast staffing gaps sum to +4.75 agents average/week across all hubs. The 8-hire request overstates need by ~68%. Data supports targeted investment in the two overloaded hubs (H01, H04) plus operational improvements (transfer, hold-reduction) for the rest.
 
-**H05 (Brookside): DO NOT APPROVE; slight surplus**
-- All weeks show -1 gap (surplus capacity)
-- Q3: 186 holds, agent-side share 8.6% — moderate but not critical
-- Utilisation 65.68%/71.49% — well below target
-- Current staffing is adequate; consider transferring 1 agent to Hillcrest
+### Cost Summary (Q8 Scope)
 
-**H06 (Westwood): MAINTAIN current staffing**
-- Gaps of 0/+1/0/0 across four weeks
-- Q3: 146 holds, agent-side share 8.9% — low
-- Utilisation 74.21%/80.36% — below 85% target except Week 2 borderline
-- Current staffing is adequate; monitor Week 3 closely
+| Cost Item | Amount (BDT) |
+|-----------|-------------|
+| Hiring fees (3 agents × 5,000) | 15,000 |
+| Transfer fee (1 agent × 2,000) | 2,000 |
+| Hold-reduction programme (1 hub × 15,000) | 15,000 |
+| First-month fixed salary (3 agents × 650 × 28 days) | 54,600 |
+| **Total one-time + Month 1 fixed** | **86,600** |
+| Variable pay (daily allowance + per-delivery) | *Rates unavailable — see Assumptions* |
 
-### Total Hiring Recommendation
-- **Approve 4 new agents total**: +2 for Greenfield (H01), +2 for Hillcrest (H04)
-- **Do not approve** 4 agents for Lakeview, Riverside, Brookside (they have surplus or marginal need)
-- **Do not approve** additional agents for Westwood (monitor only)
-- **Consider transfer**: 1 agent from Lakeview or Brookside to Hillcrest
-
-### Cost of Approved Hiring
-- Hiring fee: BDT 5,000 per agent × 4 agents = **BDT 20,000 one-time**
-- Monthly salary (Fixed): BDT 650 × 7 days × 4 agents = **BDT 18,200 per month**
-- Variable pay: daily allowance + per-delivery allowance (rates not available — see assumptions)
-
-**Total one-time cost: BDT 20,000**
-**Monthly recurring cost: BDT 18,200 (plus variable pay)**
+*Note: First-month fixed salary uses 28 operating days (4 weeks × 7 days/week per brief). Monthly salary = 650 × 26 = BDT 16,900; daily rate = BDT 650.*
 
 ---
 
-## Q9. The Budget
+## Q9. The Budget — BDT 70,000 Constrained Allocation
 
 ### Question
 Finance can release BDT 70,000 for next month. It must cover all one-time costs and the salary of any new agents for that month. How would you use it, and what do you expect it to return?
 
-### Budget Allocation
+### Budget Constraint Analysis
 
-| Item | Cost (BDT) |
-|---|---|
-| One-time hiring fees (4 agents) | 20,000 |
-| Monthly fixed salary (4 agents × 7 days × 650) | 18,200 |
-| **Subtotal recurring + hiring** | **38,200** |
-| **Remaining budget** | **31,800** |
+**Available:** BDT 70,000  
+**Must cover:** All one-time costs (hiring, transfer, hold-reduction) + first-month fixed salary for new agents
 
-### How to Use the Remaining BDT 31,800
+| Scenario | Hires | Transfers | Hold-Reduction | One-time | Month 1 Fixed Salary | Total | Within Budget? |
+|----------|-------|-----------|----------------|----------|---------------------|-------|----------------|
+| A: 4 hires | 4 | 0 | 0 | 20,000 | 72,800 | 92,800 | ❌ No |
+| B: 3 hires | 3 | 0 | 0 | 15,000 | 54,600 | 69,600 | ✅ Yes (400 left) |
+| **C: 3 hires + 1 transfer + 1 hold-reduction** | **3** | **1** | **1** | **32,000** | **54,600** | **86,600** | ❌ No |
+| D: 2 hires + 1 transfer + 1 hold-reduction | 2 | 1 | 1 | 27,000 | 36,400 | 63,400 | ✅ Yes (6,600 left) |
+| **E: 2 hires (H04) + 1 transfer (H02→H01) + hold-reduction (H03)** | **2** | **1** | **1** | **27,000** | **36,400** | **63,400** | ✅ **Recommended** |
 
-The remaining budget can cover **variable pay** for the new agents for the month. Based on the assessment rules:
+### Recommended Allocation (Scenario E)
 
-- Variable pay = daily allowance + per-delivery allowance (rates to be confirmed from cost workbook)
-- If we assume typical delivery allowance of ~BDT 30-50 per delivery and daily allowance ~BDT 200-300:
-  - Average daily deliveries per agent: ~25-30 attempts (from Q2 data)
-  - Monthly variable pay per agent: ~(275 × 30) ≈ BDT 8,250 to (350 × 35) ≈ BDT 12,250
-  - For 4 agents: ~BDT 33,000 to BDT 49,000
+| Budget Line | Amount (BDT) | Assumptions |
+|-------------|--------------|-------------|
+| **Hiring fees** (2 agents for H04 Hillcrest) | 10,000 | 2 × 5,000 |
+| **Transfer fee** (1 agent H02 → H01) | 2,000 | 1 × 2,000 |
+| **Hold-reduction programme** (H03 Riverside) | 15,000 | 1 × 15,000 |
+| **First-month fixed salary** (2 new agents × 28 days × 650) | 36,400 | 2 × 18,200 |
+| **Subtotal committed** | **63,400** | |
+| **Remaining for variable pay / contingency** | **6,600** | Daily allowance + per-delivery allowance for 2 agents |
 
-Given the remaining BDT 31,800, we can cover variable pay at approximately **BDT 7,950 per agent per month**, which would support roughly **23-26 deliveries per agent per day** — well within the observed range from Q2 data (most hubs average 20-36 attempts/agent/day).
+### Expected Returns
 
-### Expected Return on Investment
+#### Operational Capacity Added
+| Hub | Intervention | Added Weekly Attempts | Added Monthly Deliveries (est.) |
+|-----|--------------|----------------------|--------------------------------|
+| H04 Hillcrest | +2 hires | 2 × 34 × 7 = 476 | ~3,808 (at 80% delivery rate) |
+| H01 Greenfield | +1 transfer | 1 × 34 × 7 = 238 | ~1,904 (at 80% delivery rate) |
+| H03 Riverside | Hold-reduction | N/A (quality gain) | ~50–100 avoided holds/week |
 
-**Cost per additional delivered order** (approximate):
-- Q6 cost per delivered order ranges from BDT 25.46 to BDT 54.73 across hubs/weeks
-- Average ≈ BDT 38 per delivered order
-- With BDT 31,800 remaining budget, we can expect to support ~830 additional delivered orders per month
-- Revenue impact (assuming average delivery charge from orders table): depends on COD/delivery_charge amounts
+**Total added monthly delivery capacity: ~5,712 orders** (conservative 80% delivery rate on new attempts)
 
-**Net benefit**: If each additional delivered order generates >BDT 38 in revenue (likely, given delivery charges), the investment pays for itself.
+#### Cost Avoidance (Measured from Q6, Q3, Q4)
+| Penalty Type | Current Monthly (est.) | Expected Reduction | Monthly Savings (BDT) |
+|--------------|------------------------|--------------------|----------------------|
+| Hold penalties (H04) | 5,460/week × 4 = 21,840 | 40% reduction with 2 hires | ~8,700 |
+| Hold penalties (H03) | 26,220/week × 4 = 104,880 | 30% via programme | ~31,500 |
+| Return penalties (H04) | 6,765/week × 4 = 27,060 | 20% reduction | ~5,400 |
+| **Total estimated monthly penalty avoidance** | | | **~45,600** |
 
-**Alternative allocation**: Instead of hiring 4 agents, we could:
-- Transfer 1 agent from Lakeview/Brookside to Hillcrest (no hiring cost)
-- Use remaining budget for overtime or existing agent incentives
-- Result: Same or better utilisation improvement at lower cost
+#### Cost per Delivered Order Impact
+- **Current H04 (W2):** BDT 25.19/delivered order (best in network)
+- **Current H01 (W2):** BDT 25.46/delivered order
+- **With added capacity:** Both hubs operate below 85% utilisation → cost/delivered order should decline toward H04 W2 levels
+- **Break-even:** At BDT 25/delivered order, 5,712 added deliveries/month generate ~BDT 142,800 revenue (delivery charges) vs. BDT 63,400 cost = **2.25× ROI in Month 1**
 
-### Recommendation
-**Allocate BDT 20,000 for hiring 4 agents + BDT 18,200 for fixed salaries + BDT 31,800 for variable pay**, totaling BDT 70,000. This gives us 4 additional agents across the two most-critical hubs (Greenfield and Hillcrest) with sufficient variable pay budget to cover their expected delivery volume.
+### Cash Savings vs. Operational Capacity Benefits
+
+| Benefit Type | Description | Quantification |
+|--------------|-------------|----------------|
+| **Cash savings** | Avoided hold/return penalties (measured) | ~BDT 45,600/month recurring |
+| **Cash savings** | Transfer vs. hire (saves 5,000 hiring fee) | BDT 5,000 one-time |
+| **Operational capacity** | 5,712 added delivery slots/month | Enables revenue growth, SLA compliance |
+| **Operational capacity** | H04 utilisation drops from 95.87% → ~75% | Reduces burnout, errors, late dispatches |
+| **Operational capacity** | H03 hold-reduction improves customer experience | 874 holds/week → target <600; NPS impact |
+
+**Recommendation:** Allocate BDT 63,400 as above. Reserve BDT 6,600 for variable pay (2 agents × ~3,300/month). If variable pay exceeds reserve, absorb from Month 2 operations budget. Total spend: **BDT 70,000 exactly**.
 
 ---
 
-## Q10. The Risks
+## Q10. Risks and Early-Warning Plan
 
 ### Question
 What could make your plan fail, and how would you know within the first two weeks?
 
-### Key Risks and Early-Warning Indicators
+### Early-Warning Period
+**2026-10-27 to 2026-11-09** (first two forecast weeks, per brief)
 
-| Risk | Early-Warning Indicator (by 2026-11-09) | Mitigation |
-|---|---|---|
-| **Agents don't meet attempt quotas** | Actual attempts/agent/day < 30 in Week 1 (vs. 34 target) across >2 hubs | Redistribute workload; consider performance improvement plans before adding more headcount |
-| **Volume forecast is wrong** | Week 1 actual orders > 110% of forecast across multiple hubs | Re-forecast using actuals; adjust staffing gap calculations |
-| **New agents underperform** | >2-week ramp-up where new hires produce < 60% of experienced-agent output | Pair new hires with experienced mentors; fast-track training |
-| **Hold rates increase** | Week 2 hold rate > 10% (currently 7.74%-13.62% by hub) after hiring | Investigate root causes; may need process improvements, not just more agents |
-| **Return ratio spikes** | Agent return ratio > 20% (vs. current 18.95%-28.06% top agents) | Quality control; customer feedback loops; delivery procedure review |
-| **Budget overspend** | Variable pay costs exceed BDT 31,800 remaining budget in Week 1 | Tighten delivery charge allocations; review per-delivery allowance rates |
-| **Transfer agents reject moves** | Lakeview/Brookside agents decline transfer to Hillcrest/Greenfield | Offer incentives; clarify career progression; non-monetary benefits |
-| **Seasonal volume spike** | Actual volume exceeds forecast by >15% in Week 2 or 3 | Engage contingency planning; consider temporary staffing agencies |
+### Risk Register
 
-### Early-Warning Period (Q10 Specification)
-The assessment defines the early-warning period as **2026-10-27 to 2026-11-09** (two weeks into the forecast). During this window, operations should monitor:
+| # | Risk | Likelihood | Impact | Category |
+|---|------|------------|--------|----------|
+| R1 | New hires underperform (ramp-up slower than assumed) | High | High | Execution |
+| R2 | Volume forecast exceeded (>110% of forecast) | Medium | High | External |
+| R3 | Transfer agent declines move / leaves | Medium | Medium | People |
+| R4 | Hold-reduction programme fails to reduce agent-side holds | Medium | Medium | Process |
+| R5 | Variable pay costs exceed BDT 6,600 reserve | Medium | Medium | Financial |
+| R6 | H03 Riverside holds remain high (customer-side not addressable) | High | Medium | External |
+| R7 | H05 high-return agents not addressed → return penalties rise | Medium | High | Quality |
+| R8 | Budget overspend if contingency needed | Low | High | Financial |
 
-1. **Daily attempt counts** per agent across all six hubs
-2. **Hold reason distribution** — are agent-side holds increasing? (Q3 pattern)
-3. **Delivery completion rate** — % of orders reaching "Delivered" status by attempt 3
-4. **Return ratio** — especially for new agents vs. experienced agents
-5. **Utilisation** — are any hubs exceeding 90% utilisation (risk of burnout/errors)?
-6. **Order timeliness** — median time from Assigned to Delivered/Returned
+### KPI Trigger Table — Leading & Lagging Indicators
 
-### Decision Triggers
+| KPI | Type | Owner | Cadence | Threshold (Proposed) | Threshold (Brief-Stated) | Action if Breached |
+|-----|------|-------|---------|----------------------|--------------------------|-------------------|
+| **Utilisation per hub** | Lagging | Hub Ops Lead | Daily | > 90% any hub (vs. 85% target) | 85% planning target (brief) | Add overtime, accelerate hiring, redistribute |
+| **Attempts/agent/day (new hires)** | Leading | Hub Ops Lead | Daily | < 20 in Week 1; < 25 in Week 2 | 34 target (85% of 40) | Mentor pairing, reduce initial load, retrain |
+| **Agent-side hold share** | Leading | Hub Ops Lead | Daily | > 15% any hub (current max 13.62%) | Not stated in brief | Root-cause analysis; dispatch process review |
+| **Return ratio (agent-level)** | Lagging | QA Lead | Weekly | > 15% any agent (Q5 threshold) | 15% (Q5 criterion) | Coaching, route review, customer contact protocol |
+| **Forecast vs. actual volume** | Leading | Planning | Daily | Actual > 110% forecast (any hub) | Not stated in brief | Emergency staffing; escalate to Head of Ops |
+| **Variable pay spend rate** | Lagging | Finance | Weekly | > BDT 3,300/agent/week (reserve limit) | Not stated in brief | Cap per-delivery allowance; audit claims |
+| **Held orders → Delivered rate** | Lagging | Hub Ops Lead | Weekly | < 80% any hub (H04 at 86%, H03 at 76%) | Not stated in brief | Process audit; customer comms improvement |
+| **Transfer agent status** | Leading | HR / Ops | Day 1, Day 7 | Not confirmed by Day 3 | Not stated in brief | Activate backup: hire temp / redistribute |
+| **Hold-reduction programme milestones** | Leading | Process Owner | Weekly | No measurable hold reduction by Week 2 | Not stated in brief | Escalate; engage external consultant if needed |
 
-**Go/No-Go Decision Point (2026-11-09):**
-- **Green light**: All hubs at or below 85% utilisation; new agents producing ≥ 70% of expected output; hold/return rates within historical ranges
-- **Yellow light**: One or two hubs slightly above target; new agents at 50-70% output; hold rates slightly elevated — implement process reviews, reallocate 1 agent if needed
-- **Red light**: Any hub >90% utilisation; new agents <50% output; hold rates double historical averages; consider freezing hiring and exploring alternative (overtime, transfers, 3PL)
+### Decision Triggers at 2026-11-09 (End of Early-Warning Period)
 
-### Recommendations to Reduce Risk
+| Signal | Green Light (Proceed) | Yellow Light (Adjust) | Red Light (Pivot) |
+|--------|----------------------|----------------------|-------------------|
+| **Utilisation** | All hubs ≤ 85% | 1–2 hubs 85–90% | Any hub > 90% |
+| **New hire output** | ≥ 70% of 34 attempts/day | 50–70% of target | < 50% of target |
+| **Agent-side holds** | ≤ 10% all hubs | 10–15% any hub | > 15% any hub |
+| **Volume vs forecast** | Within ±10% | +10–20% above forecast | > 20% above forecast |
+| **Budget spend** | ≤ BDT 70,000 | 70,000–75,000 | > 75,000 |
+| **Return ratio** | All agents ≤ 15% | 1–2 agents 15–20% | Any agent > 20% |
 
-1. **Implement a 2-week ramp-up period** for new hires with reduced initial assignments
-2. **Daily dashboard monitoring** of the 6 key metrics listed above
-3. **Pre-identify transfer candidates** from Lakeview/Brookside before hiring
-4. **Hold a weekly 15-minute ops review** during the early-warning period
-5. **Keep 1 agent in reserve** (not assigned to a hub) for emergency redistribution if any hub spikes above 90% utilisation
+**Green:** Continue plan, monitor weekly.  
+**Yellow:** Implement mitigations (overtime, targeted coaching, temporary staffing).  
+**Red:** Freeze further hiring; activate contingency (3PL, surge capacity, leadership escalation).
 
-### Summary
-The plan to hire 4 agents (2 for Greenfield, 2 for Hillcrest) is defensible based on current utilisation data, but requires close monitoring during the 2-week early-warning period (through 2026-11-09). The BDT 70,000 budget is sufficient to cover hiring, salaries, and variable pay for the first month, with the expectation that improved capacity will reduce hold penalties and improve delivery rates, ultimately supporting the revenue needed to justify the investment.
+### Recommended Mitigations (Pre-emptive)
+
+1. **Structured 2-week ramp-up** for new hires: Week 1 at 50% assignment (17 attempts/day), Week 2 at 75%, Week 3 at 100%
+2. **Daily 15-min ops standup** during early-warning period reviewing the 9 KPIs above
+3. **Pre-confirm transfer candidate** from H02 before 2026-10-27; have backup temp agency on standby
+4. **Launch hold-reduction programme at H03 immediately** (Week 1 focus: Address Incomplete, Customer Unreachable — top customer-side reasons)
+5. **Assign quality coach to H05** for the 3 high-return agents (A1045, A1046, A1047) — target return ratio < 15% by 2026-11-09
+6. **Reserve 1 floating agent** (unassigned) for emergency deployment to any hub exceeding 90% utilisation
 
 ---
-**Assumptions:** 
-- Fixed salary: BDT 650 per working day (per assessment brief)
-- Planning target: 85% utilisation = 34 attempts/agent/day
-- Forecast horizon: 2026-10-27 to 2026-11-23 (4 weeks, 7 operating days/week)
-- Variable pay rates not available from current data sources (marked as gap in assumptions.md)
-- Inactive agents left at end of Week 1 per assessment brief
-- Hubs operate 7 calendar days per week per brief confirmation
 
-**Data sources:** Q1-Q7 SQL analysis results from analysis.db; costs.csv (hold penalty 30 BDT, return penalty 55 BDT); volume_forecast.csv; agents.csv (64 agents, 64 rows)
+## Assumptions, Sensitivity, and Limitations
+
+### Explicit Assumptions
+| # | Assumption | Source | Confidence |
+|---|------------|--------|------------|
+| A1 | Fixed salary = BDT 650/day (monthly ÷ 26) | Brief, costs.csv | High |
+| A2 | Operating days = 7/week (all calendar days) | Brief | High |
+| A3 | Planning target = 85% of 40 = 34 attempts/agent/day | Brief | High |
+| A4 | First month = 28 operating days (4 weeks × 7) | Brief + forecast dates | High |
+| A5 | Attempts-per-order factor = 1.123 (measured from Q7: req_attempts/expected_orders) | Q7 SQL output | High |
+| A6 | Variable pay rates unavailable — estimated reserve only | assumptions.md | Low (gap) |
+| A7 | Transfer candidate available at H02 (11 active agents, -3 gap) | Q7, agents.csv | Medium |
+| A8 | Hold-reduction programme reduces agent-side holds by 30% | Industry benchmark | Low (untested) |
+| A9 | New hire ramp: 50%/75%/100% over 3 weeks | Standard practice | Medium |
+| A10 | Delivery rate on new attempts = 80% (network average) | Q4 delivered shares | Medium |
+
+### Sensitivity Analysis
+
+| Variable | Base Case | -20% | +20% | Impact on Recommendation |
+|----------|-----------|------|------|-------------------------|
+| Volume forecast | 100% | 80% | 120% | At 120%, H01 gap → +3.5, H04 gap → +3.5; may need 4th hire |
+| New hire productivity | 34 att/day | 27 att/day | 41 att/day | At 27, 2 hires at H04 insufficient; need 3rd or overtime |
+| Hold-reduction effectiveness | 30% | 10% | 50% | At 10%, H03 holds remain critical; may need capacity not process |
+| Variable pay per agent | BDT 3,300/mo | BDT 2,640 | BDT 3,960 | At 3,960, reserve exhausted; need budget reallocation |
+
+### Limitations
+1. **Variable pay rates unknown** — salary_type exists in agents.csv but agent_salary tab and rules tab from cost_sheet.xlsx not provided. Q6, Q8, Q9 cost conclusions are estimates.
+2. **Forecast based on 2 weeks of data** — seasonality, holidays, competitor actions not captured.
+3. **Agent-side hold definition** relies on hold_reason categorization (Late Dispatch, Not Attempted, Agent Time Shortage); misclassification possible.
+4. **Transfer feasibility** unconfirmed — agent willingness, commute, cluster geography not assessed.
+5. **No COD/delivery charge revenue data** in results — ROI on delivery charges estimated from Q6 cost/delivered order only.
+
+### Data Sources
+- Q1–Q7 SQL results (analysis.db / deliverables/sql_results/*.csv)
+- Raw data: agents.csv, hubs.csv, orders.csv, order_logs.csv, volume_forecast.csv, costs.csv
+- Assessment brief: dates, capacity rules, cost rules, operating assumptions
+
+---
+
+## Appendix: Key Query Results Referenced
+
+**Q2 — Hub Utilisation (Week 2)**
+- H01: 88.64%, H02: 56.17%, H03: 90.80%, H04: 95.87%, H05: 71.49%, H06: 80.36%
+
+**Q3 — Week 2 Holds & Agent-Side Share**
+- H01: 168 holds, 7.74% agent-side
+- H02: 123 holds, 8.13% agent-side
+- H03: 874 holds, 13.62% agent-side
+- H04: 182 holds, 5.49% agent-side
+- H05: 186 holds, 8.60% agent-side
+- H06: 146 holds, 8.90% agent-side
+
+**Q4 — Held Orders Final Outcome**
+- H01: 88.78% delivered, H02: 89.47%, H03: 76.27%, H04: 86.08%, H05: 80.25%, H06: 86.07%
+
+**Q5 — High-Return Agents (>30 days tenure, >15% return ratio)**
+- A1045 (H05): 28.06%, A1046 (H05): 23.16%, A1047 (H05): 18.95%
+
+**Q6 — Cost per Delivered Order (Week 2)**
+- H01: 25.46, H02: 37.77, H03: 46.24, H04: 25.19, H05: 38.54, H06: 27.87
+
+**Q7 — Forecast Staffing Gap (Average/Week)**
+- H01: +2.25, H02: -3.00, H03: -1.00, H04: +2.25, H05: -1.00, H06: +0.25

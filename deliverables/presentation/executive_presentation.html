@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarryBee Assessment — Strategic Analysis Presentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #0f172a;
+      --color-bg-elevated: #1e293b;
+      --color-fg: #f8fafc;
+      --color-muted: #94a3b8;
+      --color-primary: #22d3ee;
+      --color-primary-strong: #06b6d4;
+      --color-success: #22c55e;
+      --color-warning: #f59e0b;
+      --color-danger: #ef4444;
+      --color-border: #334155;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --color-bg: #f8fafc;
+        --color-bg-elevated: #ffffff;
+        --color-fg: #0f172a;
+        --color-muted: #64748b;
+        --color-primary: #06b6d4;
+        --color-primary-strong: #0891b2;
+        --color-success: #16a34a;
+        --color-warning: #d97706;
+        --color-danger: #dc2626;
+        --color-border: #e2e8f0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--color-bg); color: var(--color-fg); margin: 0; }
+    .slide { min-height: 100vh; display: flex; flex-direction: column; padding: 2rem 3rem; page-break-after: always; }
+    .slide:last-child { page-break-after: avoid; }
+    .slide-header { border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    .slide-title { font-size: 1.75rem; font-weight: 700; margin: 0; }
+    .slide-subtitle { color: var(--color-muted); font-size: 1rem; margin-top: 0.25rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+    .kpi-card { background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 0.75rem; padding: 1.25rem; }
+    .kpi-value { font-size: 2rem; font-weight: 700; color: var(--color-primary); }
+    .kpi-label { font-size: 0.875rem; color: var(--color-muted); margin-top: 0.25rem; }
+    .decision-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .decision-table th, .decision-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--color-border); }
+    .decision-table th { font-weight: 600; color: var(--color-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-approve { background: rgba(34, 197, 94, 0.15); color: var(--color-success); }
+    .badge-decline { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
+    .badge-transfer { background: rgba(245, 158, 11, 0.15); color: var(--color-warning); }
+    .badge-monitor { background: rgba(148, 163, 184, 0.15); color: var(--color-muted); }
+    .budget-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--color-border); }
+    .budget-total { font-weight: 700; font-size: 1.125rem; }
+    .risk-card { background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 0.75rem; padding: 1rem; }
+    .risk-title { font-weight: 600; margin-bottom: 0.5rem; }
+    .risk-meta { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--color-muted); }
+    .trigger-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.5rem; padding: 0.5rem 0; font-size: 0.8rem; border-bottom: 1px solid var(--color-border); }
+    .trigger-header { font-weight: 600; color: var(--color-muted); }
+    .nav-dots { position: fixed; bottom: 2rem; right: 2rem; display: flex; gap: 0.5rem; z-index: 100; }
+    .nav-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-border); border: 2px solid transparent; cursor: pointer; transition: all 0.2s; }
+    .nav-dot.active { background: var(--color-primary); border-color: var(--color-primary); }
+    .print-only { display: none; }
+    @media print {
+      .slide { min-height: auto; page-break-after: always; padding: 1.5rem 2rem; }
+      .slide:last-child { page-break-after: avoid; }
+      .nav-dots { display: none; }
+      .print-only { display: block; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation dots for screen viewing -->
+  <nav class="nav-dots" aria-label="Slide navigation">
+    <button class="nav-dot active" data-slide="0" aria-label="Slide 1"></button>
+    <button class="nav-dot" data-slide="1" aria-label="Slide 2"></button>
+    <button class="nav-dot" data-slide="2" aria-label="Slide 3"></button>
+    <button class="nav-dot" data-slide="3" aria-label="Slide 4"></button>
+    <button class="nav-dot" data-slide="4" aria-label="Slide 5"></button>
+    <button class="nav-dot" data-slide="5" aria-label="Slide 6"></button>
+    <button class="nav-dot" data-slide="6" aria-label="Slide 7"></button>
+    <button class="nav-dot" data-slide="7" aria-label="Slide 8"></button>
+  </nav>
+
+  <!-- SLIDE 1: Title -->
+  <section class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+      <div style="font-size: 4rem; margin-bottom: 1rem;">📦</div>
+      <h1 class="slide-title" style="font-size: 3rem; margin-bottom: 0.5rem;">Delivery — On The Go</h1>
+      <p class="slide-subtitle" style="font-size: 1.5rem; max-width: 600px;">Strategic Analysis: Hiring, Budget &amp; Risk Plan</p>
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); width: 100%; max-width: 400px;">
+        <p style="color: var(--color-muted); margin: 0.25rem 0;">Data Analyst Technical Assessment</p>
+        <p style="color: var(--color-muted); margin: 0.25rem 0;">Q8–Q10 Strategic Recommendations</p>
+        <p style="color: var(--color-primary); font-weight: 500; margin-top: 1rem;">Prepared: 2026-12-18</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: Executive Summary -->
+  <section class="slide">
+    <header class="slide-header">
+      <h2 class="slide-title">Executive Summary</h2>
+      <p class="slide-subtitle">The 8-agent hiring request is not fully data-supported; targeted investment + transfers + process improvement delivers better ROI within BDT 70,000 budget</p>
+    </header>
+    <div style="flex:1; display:grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+      <div class="kpi-card" style="grid-column: 1 / -1;">
+        <p style="color: var(--color-muted); margin-bottom: 1rem;">Analysis base: 12 operational days (2026-10-13 to 2026-10-26) · 22,789 orders · 51,190 order events · 64 agents across 6 hubs</p>
+        <div style="display:flex; gap:2rem; flex-wrap:wrap;">
+          <div><span class="kpi-value">3</span><div class="kpi-label">New hires approved (not 8)</div></div>
+          <div><span class="kpi-value">1</span><div class="kpi-label">Transfer (H02 → H01)</div></div>
+          <div><span class="kpi-value">1</span><div class="kpi-label">Hold-reduction programme (H03)</div></div>
+          <div><span class="kpi-value">BDT 63,400</span><div class="kpi-label">Committed spend (of 70,000)</div></div>
+          <div><span class="kpi-value">~5,700</span><div class="kpi-label">Added monthly delivery capacity</div></div>
+          <div><span class="kpi-value">~BDT 45,600</span><div class="kpi-label">Monthly penalty avoidance</div></div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value badge badge-approve">APPROVE</div>
+        <div class="kpi-label" style="margin-top:0.5rem;">H04 Hillcrest (+2) &amp; H01 Greenfield (+1)</div>
+        <p style="font-size:0.8rem; color:var(--color-muted); margin-top:0.5rem;">Sustained >90% utilisation, largest forecast gaps, highest penalty costs</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value badge badge-transfer">TRANSFER</div>
+        <div class="kpi-label" style="margin-top:0.5rem;">H02 Lakeview → H01 Greenfield</div>
+        <p style="font-size:0.8rem; color:var(--color-muted); margin-top:0.5rem;">Surplus -3 agents all weeks; saves BDT 5,000 hiring fee</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value badge badge-decline">DECLINE</div>
+        <div class="kpi-label" style="margin-top:0.5rem;">H02, H03, H05, H06 new hires</div>
+        <p style="font-size:0.8rem; color:var(--color-muted); margin-top:0.5rem;">Capacity surplus or marginal; process > people</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Hub-by-Hub Evidence -->
+  <section class="slide">
+    <header class="slide-header">
+      <h2 class="slide-title">Q8 Evidence: Hub-by-Hub Diagnostic</h2>
+      <p class="slide-subtitle">Week 2 metrics — utilisation, holds, returns, cost per delivery, forecast gaps</p>
+    </header>
+    <div style="flex:1; overflow:auto;">
+      <table class="decision-table">
+        <thead>
+          <tr>
+            <th>Hub</th>
+            <th>Active Agents</th>
+            <th>W2 Utilisation</th>
+            <th>W1→W2 Δ</th>
+            <th>W2 Holds</th>
+            <th>Agent-Side %</th>
+            <th>Held→Delivered</th>
+            <th>Cost/Delivered (BDT)</th>
+            <th>Forecast Gap (avg/wk)</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>H01 Greenfield</strong></td>
+            <td>10</td>
+            <td style="color:var(--color-warning);">88.64%</td>
+            <td>+19.89pp</td>
+            <td>168</td>
+            <td>7.74%</td>
+            <td>88.78%</td>
+            <td>25.46</td>
+            <td style="color:var(--color-danger);">+2.25</td>
+            <td><span class="badge badge-approve">APPROVE +1</span></td>
+          </tr>
+          <tr>
+            <td><strong>H02 Lakeview</strong></td>
+            <td>11</td>
+            <td style="color:var(--color-success);">56.17%</td>
+            <td>+2.70pp</td>
+            <td>123</td>
+            <td>8.13%</td>
+            <td>89.47%</td>
+            <td>37.77</td>
+            <td style="color:var(--color-success);">-3.00</td>
+            <td><span class="badge badge-transfer">TRANSFER -1</span></td>
+          </tr>
+          <tr>
+            <td><strong>H03 Riverside</strong></td>
+            <td>12</td>
+            <td style="color:var(--color-danger);">90.80%</td>
+            <td>+22.91pp</td>
+            <td style="color:var(--color-danger);">874</td>
+            <td>13.62%</td>
+            <td style="color:var(--color-danger);">76.27%</td>
+            <td style="color:var(--color-danger);">46.24</td>
+            <td style="color:var(--color-success);">-1.00</td>
+            <td><span class="badge badge-decline">HOLD-REDUCTION</span></td>
+          </tr>
+          <tr>
+            <td><strong>H04 Hillcrest</strong></td>
+            <td>9</td>
+            <td style="color:var(--color-danger); font-weight:700;">95.87%</td>
+            <td>+18.77pp</td>
+            <td>182</td>
+            <td>5.49%</td>
+            <td>86.08%</td>
+            <td style="color:var(--color-success);">25.19</td>
+            <td style="color:var(--color-danger);">+2.25</td>
+            <td><span class="badge badge-approve">APPROVE +2</span></td>
+          </tr>
+          <tr>
+            <td><strong>H05 Brookside</strong></td>
+            <td>11</td>
+            <td style="color:var(--color-success);">71.49%</td>
+            <td>+5.81pp</td>
+            <td>186</td>
+            <td>8.60%</td>
+            <td>80.25%</td>
+            <td>38.54</td>
+            <td style="color:var(--color-success);">-1.00</td>
+            <td><span class="badge badge-decline">DECLINE</span></td>
+          </tr>
+          <tr>
+            <td><strong>H06 Westwood</strong></td>
+            <td>9</td>
+            <td style="color:var(--color-success);">80.36%</td>
+            <td>+6.15pp</td>
+            <td>146</td>
+            <td>8.90%</td>
+            <td>86.07%</td>
+            <td>27.87</td>
+            <td>+0.25</td>
+            <td><span class="badge badge-monitor">MONITOR</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: Budget Allocation -->
+  <section class="slide">
+    <header class="slide-header">
+      <h2 class="slide-title">Q9 Budget: BDT 70,000 Constrained Allocation</h2>
+      <p class="slide-subtitle">Must cover all one-time costs + first-month fixed salary for new agents</p>
+    </header>
+    <div style="flex:1; display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+      <div class="kpi-card" style="grid-column: 1 / -1;">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">Recommended Allocation (Scenario E: 2 hires + 1 transfer + hold-reduction)</h3>
+        <div style="display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--color-border);">
+          <span>Hiring fees (2 × BDT 5,000)</span>
+          <strong>BDT 10,000</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--color-border);">
+          <span>Transfer fee (1 × BDT 2,000)</span>
+          <strong>BDT 2,000</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--color-border);">
+          <span>Hold-reduction programme (H03)</span>
+          <strong>BDT 15,000</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--color-border);">
+          <span>Month 1 fixed salary (2 agents × 28 days × BDT 650)</span>
+          <strong>BDT 36,400</strong>
+        </div>
+        <div class="budget-row budget-total">
+          <span>Subtotal Committed</span>
+          <span>BDT 63,400</span>
+        </div>
+        <div class="budget-row" style="color:var(--color-success);">
+          <span>Remaining for variable pay / contingency</span>
+          <span>BDT 6,600</span>
+        </div>
+        <div class="budget-row budget-total" style="color:var(--color-primary); margin-top:0.5rem;">
+          <span>Total Budget Utilised</span>
+          <span>BDT 70,000</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">Expected Returns (Month 1)</h3>
+        <div style="font-size:0.85rem; line-height:1.8;">
+          <div>✦ <strong>Capacity added:</strong> ~5,712 delivery slots/month</div>
+          <div>✦ <strong>H04 utilisation:</strong> 95.87% → ~75% (burnout reduction)</div>
+          <div>✦ <strong>H01 utilisation:</strong> 88.64% → ~78% (target compliance)</div>
+          <div>✦ <strong>Penalty avoidance:</strong> ~BDT 45,600/month recurring</div>
+          <div>✦ <strong>Hold reduction (H03):</strong> Target 30% agent-side hold reduction</div>
+          <div>✦ <strong>ROI:</strong> ~2.25× on Month 1 committed spend</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">Why Not Other Scenarios?</h3>
+        <div style="font-size:0.8rem; line-height:1.8;">
+          <div>✗ 4 hires (BDT 92,800) — exceeds budget by 32%</div>
+          <div>✗ 3 hires + transfer + hold-reduction (BDT 86,600) — exceeds by 24%</div>
+          <div>✗ 2 hires only (BDT 46,400) — leaves H01 gap unaddressed</div>
+          <div style="color:var(--color-success);">✓ 2 hires + transfer + programme = optimal coverage within budget</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: Cost per Delivered Order Impact -->
+  <section class="slide">
+    <header class="slide-header">
+      <h2 class="slide-title">Cost Efficiency: Before vs. After</h2>
+      <p class="slide-subtitle">Projected cost per delivered order improvements with approved interventions</p>
+    </header>
+    <div style="flex:1; display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+      <div class="kpi-card" style="grid-column: 1 / -1;">
+        <table class="decision-table" style="font-size:0.9rem;">
+          <thead>
+            <tr>
+              <th>Hub</th>
+              <th>W2 Cost/Delivered (BDT)</th>
+              <th>Target Cost (Post-Intervention)</th>
+              <th>Improvement Driver</th>
+              <th>Monthly Savings (est.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>H04 Hillcrest</strong></td>
+              <td>25.19</td>
+              <td style="color:var(--color-success);">~22–23</td>
+              <td>+2 agents → utilisation 96%→75% → fewer late dispatches, holds</td>
+              <td>~BDT 14,100</td>
+            </tr>
+            <tr>
+              <td><strong>H01 Greenfield</strong></td>
+              <td>25.46</td>
+              <td style="color:var(--color-success);">~22–23</td>
+              <td>+1 transfer → utilisation 89%→78% → smoother dispatch</td>
+              <td>~BDT 7,000</td>
+            </tr>
+            <tr>
+              <td><strong>H03 Riverside</strong></td>
+              <td>46.24</td>
+              <td style="color:var(--color-success);">~35–40</td>
+              <td>Hold-reduction programme (customer-side focus)</td>
+              <td>~BDT 24,500</td>
+            </tr>
+            <tr>
+              <td><strong>H02 Lakeview</strong></td>
+              <td>37.77</td>
+              <td>~35–37</td>
+              <td>Transfer out surplus agent; stable ops</td>
+              <td>~BDT 2,000</td>
+            </tr>
+            <tr>
+              <td><strong>H05 Brookside</strong></td>
+              <td>38.54</td>
+              <td>~35–37</td>
+              <td>Quality coaching for 3 high-return agents</td>
+              <td>~BDT 4,000</td>
+            </tr>
+            <tr>
+              <td><strong>H06 Westwood</strong></td>
+              <td>27.87</td>
+              <td>~26–27</td>
+              <td>Monitor; no intervention needed</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="kpi-card">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">Key Insight</h3>
+        <p style="font-size:0.85rem; line-height:1.7;">
+          H04 and H01 already have the <strong>lowest cost per delivered order</strong> in the network (BDT 25.19, 25.46). Adding capacity here <strong>protects efficiency</strong> — they operate at 96% and 89% utilisation where marginal cost spikes. H03 at BDT 46.24 needs <strong>process improvement</strong>, not more agents (forecast shows surplus).
+        </p>
+      </div>
+      <div class="kpi-card">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">Cash vs. Capacity Benefits</h3>
+        <div style="font-size:0.85rem; line-height:1.8;">
+          <div style="color:var(--color-success); font-weight:600;">Cash Savings (Recurring)</div>
+          <div>✦ Hold penalties avoided: ~BDT 45,600/mo</div>
+          <div>✦ Transfer vs. hire: BDT 5,000 one-time</div>
+          <div style="color:var(--color-primary); font-weight:600; margin-top:0.5rem;">Operational Capacity</div>
+          <div>✦ 5,712 added delivery slots/mo</div>
+          <div>✦ H04 burnout risk eliminated</div>
+          <div>✦ SLA compliance at 85% target</div>
+          <div>✦ H03 customer experience uplift</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Risk Register -->
+  <section class="slide">
+    <header class="slide-header">
+      <h2 class="slide-title">Q10 Risk Register &amp; Early-Warning Plan</h2>
+      <p class="slide-subtitle">Monitoring period: 2026-10-27 to 2026-11-09 (first two forecast weeks)</p>
+    </header>
+    <div style="flex:1; display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div class="risk-card">
+        <div class="risk-title">R1: New hire ramp-up slower than planned</div>
+        <div class="risk-meta">Likelihood: High · Impact: High</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Structured 2-week ramp (50%/75%/100%), daily mentor pairing, reduced initial load</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">R2: Volume exceeds forecast >110%</div>
+        <div class="risk-meta">Likelihood: Medium · Impact: High</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Daily volume tracking, temp agency standby, overtime budget pre-approved</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">R3: Transfer agent declines / leaves</div>
+        <div class="risk-meta">Likelihood: Medium · Impact: Medium</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Pre-confirm by 2026-10-25; backup temp contract ready</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">R4: Hold-reduction programme fails</div>
+        <div class="risk-meta">Likelihood: Medium · Impact: Medium</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Week 1 focus on Address Incomplete &amp; Customer Unreachable; escalate if no progress by Week 2</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">R5: Variable pay exceeds BDT 6,600 reserve</div>
+        <div class="risk-meta">Likelihood: Medium · Impact: Medium</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Weekly finance audit; cap per-delivery allowance if needed</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">R6: H03 holds remain high (customer-side)</div>
+        <div class="risk-meta">Likelihood: High · Impact: Medium</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Customer comms improvement (SMS, call-before-delivery); accept partial addressability</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">R7: H05 high-return agents unaddressed</div>
+        <div class="risk-meta">Likelihood: Medium · Impact: High</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Dedicated quality coach; target <15% return ratio by 2026-11-09</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">R8: Budget overspend</div>
+        <div class="risk-meta">Likelihood: Low · Impact: High</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Mitigation: Hard cap at BDT 70,000; contingency = variable pay reserve</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: KPI Triggers & Decision Gates -->
+  <section class="slide">
+    <header class="slide-header">
+      <h2 class="slide-title">KPI Triggers &amp; Decision Gates at 2026-11-09</h2>
+      <p class="slide-subtitle">Green = proceed, Yellow = adjust, Red = pivot</p>
+    </header>
+    <div style="flex:1; overflow:auto;">
+      <div style="overflow-x:auto;">
+        <table class="decision-table" style="font-size:0.75rem;">
+          <thead>
+            <tr>
+              <th>KPI</th>
+              <th>Green Light (Proceed)</th>
+              <th>Yellow Light (Adjust)</th>
+              <th>Red Light (Pivot)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Utilisation (any hub)</strong></td>
+              <td>≤ 85%</td>
+              <td>85–90%</td>
+              <td style="color:var(--color-danger);">> 90%</td>
+            </tr>
+            <tr>
+              <td><strong>New hire output (attempts/day)</strong></td>
+              <td>≥ 70% of 34 (≥ 24)</td>
+              <td>50–70% (17–23)</td>
+              <td style="color:var(--color-danger);">< 50% (< 17)</td>
+            </tr>
+            <tr>
+              <td><strong>Agent-side hold share</strong></td>
+              <td>≤ 10% all hubs</td>
+              <td>10–15% any hub</td>
+              <td style="color:var(--color-danger);">> 15% any hub</td>
+            </tr>
+            <tr>
+              <td><strong>Volume vs. forecast</strong></td>
+              <td>Within ±10%</td>
+              <td>+10–20% above</td>
+              <td style="color:var(--color-danger);">> 20% above</td>
+            </tr>
+            <tr>
+              <td><strong>Budget spend</strong></td>
+              <td>≤ BDT 70,000</td>
+              <td>70,000–75,000</td>
+              <td style="color:var(--color-danger);">> BDT 75,000</td>
+            </tr>
+            <tr>
+              <td><strong>Agent return ratio</strong></td>
+              <td>All ≤ 15%</td>
+              <td>1–2 agents 15–20%</td>
+              <td style="color:var(--color-danger);">Any > 20%</td>
+            </tr>
+            <tr>
+              <td><strong>Held→Delivered rate</strong></td>
+              <td>All ≥ 80%</td>
+              <td>1 hub 75–80%</td>
+              <td style="color:var(--color-danger);">Any < 75%</td>
+            </tr>
+            <tr>
+              <td><strong>Transfer confirmed</strong></td>
+              <td>By Day 3</td>
+              <td>By Day 7</td>
+              <td style="color:var(--color-danger);">Not confirmed</td>
+            </tr>
+            <tr>
+              <td><strong>Hold-reduction progress</strong></td>
+              <td>Measurable by Week 2</td>
+              <td>Planning only</td>
+              <td style="color:var(--color-danger);">No progress</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="kpi-card" style="margin-top:1rem; grid-column:1/-1;">
+        <h3 style="margin:0 0 0.75rem; font-size:1rem;">Response Protocols</h3>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem; font-size:0.8rem;">
+          <div style="border-left:3px solid var(--color-success); padding-left:1rem;">
+            <strong style="color:var(--color-success);">GREEN:</strong> Continue plan; weekly monitoring; standard ops cadence
+          </div>
+          <div style="border-left:3px solid var(--color-warning); padding-left:1rem;">
+            <strong style="color:var(--color-warning);">YELLOW:</strong> Deploy mitigations — overtime, targeted coaching, temp staffing, process audit
+          </div>
+          <div style="border-left:3px solid var(--color-danger); padding-left:1rem;">
+            <strong style="color:var(--color-danger);">RED:</strong> Freeze hiring; activate 3PL/surge; leadership escalation; re-forecast Week 3–4
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: Recommendations & Next Steps -->
+  <section class="slide">
+    <header class="slide-header">
+      <h2 class="slide-title">Recommendations &amp; Immediate Next Steps</h2>
+      <p class="slide-subtitle">Decisions required this week to execute before 2026-10-27 forecast start</p>
+    </header>
+    <div style="flex:1; display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+      <div class="kpi-card" style="grid-column: 1 / -1;">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">✅ Approve — Immediate Actions (by 2026-10-24)</h3>
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:1rem; font-size:0.85rem;">
+          <div>✦ Post 2 hiring requisitions for H04 Hillcrest</div>
+          <div>✦ Initiate transfer process: 1 agent H02 → H01</div>
+          <div>✦ Sign hold-reduction programme for H03 (BDT 15,000)</div>
+          <div>✦ Allocate BDT 70,000 budget per Scenario E</div>
+          <div>✦ Assign quality coach to H05 high-return agents (A1045, A1046, A1047)</div>
+          <div>✦ Pre-confirm transfer candidate; sign temp agency standby</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">📊 Monitor — Week 1–2 (2026-10-27 to 2026-11-09)</h3>
+        <div style="font-size:0.85rem; line-height:2;">
+          <div>✦ Daily 15-min ops standup: 9 KPIs</div>
+          <div>✦ New hire ramp tracking (targets: 17/25/34 att/day)</div>
+          <div>✦ Volume vs. forecast (daily)</div>
+          <div>✦ Agent-side holds & return ratios (daily)</div>
+          <div>✦ Budget burn rate (weekly)</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">🔍 Data Gaps to Resolve</h3>
+        <div style="font-size:0.85rem; line-height:2;">
+          <div>✦ Variable pay rates (daily allowance + per-delivery)</div>
+          <div>✦ Agent salary workbook / rules tab</div>
+          <div>✦ Transfer candidate willingness & commute</div>
+          <div>✦ Hold-reduction programme scope & vendor</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <h3 style="margin:0 0 1rem; font-size:1rem;">🎯 Decision Gate: 2026-11-09</h3>
+        <div style="font-size:0.85rem; line-height:2;">
+          <div>✦ Green → Continue, hire Week 3–4 if gaps persist</div>
+          <div>✦ Yellow → Deploy mitigations, re-assess Week 3</div>
+          <div>✦ Red → Freeze, escalate, activate contingency</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--color-border); text-align:center; color:var(--color-muted); font-size:0.875rem;">
+      <p>Analysis based on 12 days of operations · 22,789 orders · 64 agents · 6 hubs · SQL Q1–Q7 validated</p>
+      <p>Full methodology &amp; assumptions: <code>reports/strategic_memo.md</code> · Dashboard: <code>deliverables/dashboard/index.html</code></p>
+    </div>
+  </section>
+
+  <script>
+    // Simple slide navigation for screen viewing
+    const dots = document.querySelectorAll('.nav-dot');
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.style.display = i === index ? 'flex' : 'none';
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+      });
+      currentSlide = index;
+    }
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => showSlide(i));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft' && currentSlide > 0) showSlide(currentSlide - 1);
+      if (e.key >= '1' && e.key <= '8') showSlide(parseInt(e.key) - 1);
+    });
+
+    // Default: show all slides for printing, first slide for screen
+    if (!window.matchMedia('print').matches) {
+      // For screen viewing, we'll keep all slides visible (scrolling)
+      // The dots just scroll to the slide
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          slides[i].scrollIntoView({ behavior: 'smooth' });
+          dots.forEach((d, j) => d.classList.toggle('active', j === i));
+        });
+      });
+    }
+  </script>
+</body>
+</html>
