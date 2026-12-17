@@ -1,0 +1,13 @@
+hub_id,hub_name,week_label,total_attempts,active_agent_count,daily_attempts_per_agent,above_target
+H01,Greenfield,"Week 1",1773,10,25.0,NO
+H01,Greenfield,"Week 2",2482,10,35.0,YES
+H02,Lakeview,"Week 1",1647,11,21.0,NO
+H02,Lakeview,"Week 2",1730,11,22.0,NO
+H03,Riverside,"Week 1",2281,12,27.0,NO
+H03,Riverside,"Week 2",3051,12,36.0,YES
+H04,Hillcrest,"Week 1",1943,9,30.0,NO
+H04,Hillcrest,"Week 2",2416,9,38.0,YES
+H05,Brookside,"Week 1",2023,11,26.0,NO
+H05,Brookside,"Week 2",2202,11,28.0,NO
+H06,Westwood,"Week 1",1720,9,27.0,NO
+H06,Westwood,"Week 2",2025,9,32.0,NO
