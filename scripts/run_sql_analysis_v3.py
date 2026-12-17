@@ -69,9 +69,9 @@ WITH agent_daily_deliv AS (
 SELECT
     h.hub_id,
     h.hub_name,
-    round(avg(add.delivered_count), 2) AS avg_deliveries_per_agent_per_day
-FROM agent_daily_deliv add
-JOIN assessment_raw_hubs h ON add.hub_id = h.hub_id
+    round(avg(ad.delivered_count), 2) AS avg_deliveries_per_agent_per_day
+FROM agent_daily_deliv ad
+JOIN assessment_raw_hubs h ON ad.hub_id = h.hub_id
 GROUP BY h.hub_id, h.hub_name
 ORDER BY h.hub_id;
 """

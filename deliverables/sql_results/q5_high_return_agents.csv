@@ -1,0 +1,4 @@
+agent_id,agent_name,hub_id,tenure_days,total_orders_assigned,total_orders_returned,return_ratio_pct
+A1045,Belis Rowntree,H05,463,335,94,28.06
+A1046,Coris Halvorsen,H05,647,393,91,23.16
+A1047,Wenian Vantell,H05,526,380,72,18.95

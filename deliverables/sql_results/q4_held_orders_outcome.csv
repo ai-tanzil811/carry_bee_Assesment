@@ -1,0 +1,7 @@
+hub_id,hub_name,total_held_orders,finally_delivered,finally_returned,still_on_hold,delivered_share_pct,returned_share_pct,still_hold_share_pct
+H01,Greenfield,303,269,8,26,88.78,2.64,8.58
+H02,Lakeview,228,204,10,14,89.47,4.39,6.14
+H03,Riverside,1184,903,165,116,76.27,13.94,9.8
+H04,Hillcrest,316,272,15,29,86.08,4.75,9.18
+H05,Brookside,324,260,37,27,80.25,11.42,8.33
+H06,Westwood,244,210,10,24,86.07,4.1,9.84
