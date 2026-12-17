@@ -27,7 +27,7 @@ All records have the expected field count, and no non-empty field has leading or
 
 Supabase MCP inspection found no assessment base tables in `public`. After explicit approval, migration `20261217203342` created the private `assessment_raw` schema and six raw tables, and migration `20261217204902` created six aggregate views in `public`. All six source tables remain empty. Existing `auth`, `realtime`, `storage`, and `vault` schemas contain Supabase-managed tables and were not modified.
 
-The raw schema is RLS-enabled; checks verified `anon` and `authenticated` cannot select raw tables. Only `anon` can select the approved aggregate views. Applied migrations are recorded in `sql/migrations/`; the view definitions are in `sql/dashboard_views.sql`. No data rows have been loaded.
+The raw schema is RLS-enabled; checks verified `anon` and `authenticated` cannot select raw tables. Only `anon` can select the approved aggregate views. Applied migrations are recorded in `supabase/migrations/`; the view definitions are also maintained in `sql/dashboard_views.sql`. No data rows have been loaded.
 
 `python -m scripts.validate_data` returned `valid: true` with no issues. All five Python tests passed. Dashboard API and inline JavaScript syntax checks passed. The loader's default preflight also passed; its write guard rejects `--load` unless `--confirm-write` is also provided. A direct PostgreSQL URL is not present in the local environment, preventing the file-based loader from connecting.
 

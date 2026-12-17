@@ -1,5 +1,6 @@
 .env
 .venv/
 .vercel/
+/supabase/.temp/
 __pycache__/
 *.py[cod]

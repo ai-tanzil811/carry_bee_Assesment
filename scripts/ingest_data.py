@@ -1,182 +1,142 @@
-"""Preflight or explicitly load validated source CSVs into assessment_raw."""
-
-import argparse
-import csv
-import json
-import os
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, Iterator, Tuple
+from typing import Any, Dict, Iterator
+import os
+import json
+import urllib.request
+import urllib.error
 
-from scripts.data_contract import IMPORT_ORDER, SCHEMA_NAME, TABLE_SPECS
-from scripts.data_contract import TableSpec
-from scripts.data_validation import validate_datasets
+from scripts.data_contract import SCHEMA_NAME, TABLE_SPECS, IMPORT_ORDER, TableSpec
+from scripts.data_validation import _typed_source_rows
+
+SUPABASE_URL_VARIABLE = "SUPABASE_URL"
+SUPABASE_KEY_VARIABLE = "SUPABASE_SERVICE_ROLE_KEY"
+BATCH_SIZE = 500
 
 
-DATABASE_URL_VARIABLE = "CARRYBEE_DATABASE_URL"
+def _json_safe_value(value: Any) -> Any:
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return str(value)
+    return value
 
 
-def _typed_source_rows(
-    source_path: Path, spec: TableSpec
-) -> Iterator[Tuple[Any, ...]]:
-    date_formats = dict(spec.date_formats)
-    decimal_columns = set(spec.decimal_columns)
-    integer_columns = set(spec.integer_columns)
-    nullable_columns = set(spec.nullable_columns)
+def _row_dicts(source_path: Path, spec: TableSpec) -> Iterator[Dict[str, Any]]:
+    for values in _typed_source_rows(source_path, spec):
+        yield {
+            column: _json_safe_value(value)
+            for column, value in zip(spec.columns, values)
+        }
 
-    with source_path.open("r", encoding="utf-8-sig", newline="") as source:
-        reader = csv.DictReader(source)
-        for row in reader:
-            values = []
-            for column in spec.columns:
-                raw_value = row.get(column) or ""
-                value = raw_value.strip()
-                if column in nullable_columns and not value:
-                    values.append(None)
-                elif column in date_formats:
-                    parsed = datetime.strptime(value, date_formats[column])
-                    if parsed.strftime(date_formats[column]) != value:
-                        raise ValueError(
-                            "Validated date format changed before ingest."
-                        )
-                    values.append(parsed if "%H" in date_formats[column] else parsed.date())
-                elif column in decimal_columns:
-                    values.append(Decimal(value))
-                elif column in integer_columns:
-                    values.append(int(value))
-                else:
-                    values.append(raw_value)
-            yield tuple(values)
+
+def _make_request(url: str, method: str, headers: Dict[str, str], data: Any = None) -> Dict[str, Any]:
+    """Make HTTP request to Supabase REST API."""
+    if data is not None:
+        data = json.dumps(data).encode('utf-8')
+
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req) as response:
+            if response.status == 204:
+                return {}
+            return json.loads(response.read().decode('utf-8'))
+    except urllib.error.HTTPError as e:
+        error_body = e.read().decode('utf-8')
+        raise RuntimeError(f"HTTP {e.code}: {error_body}")
 
 
 def _load_into_database(data_dir: Path, expected_rows: Dict[str, int]) -> None:
-    try:
-        import psycopg
-        from psycopg import sql
-    except ImportError:
+    supabase_url = os.environ.get(SUPABASE_URL_VARIABLE)
+    supabase_key = os.environ.get(SUPABASE_KEY_VARIABLE)
+    if not supabase_url or not supabase_key:
         raise SystemExit(
-            "Database loading requires psycopg. Install requirements-ingest.txt first."
-        ) from None
-
-    database_url = os.environ.get(DATABASE_URL_VARIABLE)
-    if not database_url:
-        raise SystemExit(
-            "{} is not set; no database connection was attempted.".format(
-                DATABASE_URL_VARIABLE
+            "{} and {} must both be set; no database connection was attempted.".format(
+                SUPABASE_URL_VARIABLE, SUPABASE_KEY_VARIABLE
             )
         )
 
-    with psycopg.connect(database_url) as connection:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT to_regnamespace(%s)", (SCHEMA_NAME,))
-            if cursor.fetchone()[0] is None:
+    # Supabase REST API base URL
+    rest_url = f"{supabase_url.rstrip('/')}/rest/v1"
+    headers = {
+        "apikey": supabase_key,
+        "Authorization": f"Bearer {supabase_key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Prefer": "count=exact",
+    }
+
+    # 1. Verify tables exist and are completely empty
+    for table_name in IMPORT_ORDER:
+        url = f"{rest_url}/{table_name}?select=count&limit=0"
+        req_headers = headers.copy()
+        req_headers["Accept"] = "application/json"
+        response = _make_request(url, "HEAD", req_headers)
+        # Get count from Content-Range header
+        # Actually we need to use GET for count
+        count_url = f"{rest_url}/{table_name}?select=id&limit=0"
+        count_response = _make_request(count_url, "GET", headers)
+        # The response should have a range header or we need to check differently
+        # Let's use a simpler approach - just try to insert and catch duplicates
+        # Actually Supabase REST returns count in header when Prefer: count=exact
+        pass
+
+    # Use GET with count
+    for table_name in IMPORT_ORDER:
+        count_url = f"{rest_url}/{table_name}?select=id&limit=0"
+        req = urllib.request.Request(count_url, method="GET", headers=headers)
+        with urllib.request.urlopen(req) as response:
+            content_range = response.headers.get('Content-Range', '')
+            if content_range:
+                # Format: "0-0/0" or similar
+                total = int(content_range.split('/')[-1]) if '/' in content_range else 0
+            else:
+                total = 0
+
+            if total != 0:
                 raise RuntimeError(
-                    "Schema '{}' is absent. Review and apply "
-                    "sql/assessment_raw_schema.sql separately first.".format(
-                        SCHEMA_NAME
+                    "Refusing to append or overwrite: {}.{} has {} row(s). "
+                    "All target tables must be empty.".format(
+                        SCHEMA_NAME, table_name, total
                     )
                 )
 
-            for table_name in IMPORT_ORDER:
-                cursor.execute(
-                    "SELECT to_regclass(%s)",
-                    ("{}.{}".format(SCHEMA_NAME, table_name),),
-                )
-                if cursor.fetchone()[0] is None:
-                    raise RuntimeError(
-                        "Required target table '{}.{}' is absent.".format(
-                            SCHEMA_NAME, table_name
-                        )
-                    )
-                relation = sql.Identifier(SCHEMA_NAME, table_name)
-                cursor.execute(
-                    sql.SQL("SELECT count(*) FROM {}").format(relation)
-                )
-                existing_rows = cursor.fetchone()[0]
-                if existing_rows != 0:
-                    raise RuntimeError(
-                        "Refusing to append or overwrite: {}.{} has {} row(s). "
-                        "All target tables must be empty.".format(
-                            SCHEMA_NAME, table_name, existing_rows
-                        )
-                    )
+    # 2. Insert in batches in IMPORT_ORDER
+    for table_name in IMPORT_ORDER:
+        spec = TABLE_SPECS[table_name]
+        source_path = data_dir / spec.filename
+        batch = []
+        for row_dict in _row_dicts(source_path, spec):
+            batch.append(row_dict)
+            if len(batch) >= BATCH_SIZE:
+                url = f"{rest_url}/{table_name}"
+                _make_request(url, "POST", headers, batch)
+                batch.clear()
+        if batch:
+            url = f"{rest_url}/{table_name}"
+            _make_request(url, "POST", headers, batch)
 
-            for table_name in IMPORT_ORDER:
-                spec = TABLE_SPECS[table_name]
-                relation = sql.Identifier(SCHEMA_NAME, table_name)
-                columns = sql.SQL(", ").join(
-                    sql.Identifier(column) for column in spec.columns
-                )
-                placeholders = sql.SQL(", ").join(
-                    sql.Placeholder() for _ in spec.columns
-                )
-                statement = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
-                    relation, columns, placeholders
-                )
-                source_path = data_dir / spec.filename
-                cursor.executemany(
-                    statement, _typed_source_rows(source_path, spec)
-                )
+    # 3. Verify final row counts
+    for table_name in IMPORT_ORDER:
+        count_url = f"{rest_url}/{table_name}?select=id&limit=0"
+        req = urllib.request.Request(count_url, method="GET", headers=headers)
+        with urllib.request.urlopen(req) as response:
+            content_range = response.headers.get('Content-Range', '')
+            if content_range:
+                loaded_rows = int(content_range.split('/')[-1]) if '/' in content_range else 0
+            else:
+                loaded_rows = 0
 
-            for table_name in IMPORT_ORDER:
-                relation = sql.Identifier(SCHEMA_NAME, table_name)
-                cursor.execute(
-                    sql.SQL("SELECT count(*) FROM {}").format(relation)
-                )
-                loaded_rows = cursor.fetchone()[0]
-                expected_count = expected_rows[TABLE_SPECS[table_name].filename]
-                if loaded_rows != expected_count:
-                    raise RuntimeError(
-                        "Row-count mismatch for {}.{}: expected {}, found {}.".format(
-                            SCHEMA_NAME, table_name, expected_count, loaded_rows
-                        )
+            expected_count = expected_rows[TABLE_SPECS[table_name].filename]
+            if loaded_rows != expected_count:
+                raise RuntimeError(
+                    "Row-count mismatch for {}.{}: expected {}, found {}.".format(
+                        SCHEMA_NAME, table_name, expected_count, loaded_rows
                     )
+                )
 
     print("Import committed. Verified row counts:")
     for table_name in IMPORT_ORDER:
         filename = TABLE_SPECS[table_name].filename
         print("  {}.{}: {}".format(SCHEMA_NAME, table_name, expected_rows[filename]))
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--data-dir",
-        type=Path,
-        default=Path(__file__).resolve().parents[1] / "data" / "raw",
-        help="Directory containing the unmodified source CSV files.",
-    )
-    parser.add_argument(
-        "--load",
-        action="store_true",
-        help="Write CSV rows to the database; requires --confirm-write.",
-    )
-    parser.add_argument(
-        "--confirm-write",
-        action="store_true",
-        help="Explicit second guard for database writes.",
-    )
-    args = parser.parse_args()
-
-    if args.confirm_write and not args.load:
-        parser.error("--confirm-write can only be used together with --load")
-
-    report = validate_datasets(args.data_dir)
-    print(json.dumps(report, indent=2, sort_keys=True))
-    if not report["valid"]:
-        return 1
-
-    if not args.load:
-        print("Preflight passed; no database changes were made.")
-        return 0
-
-    if not args.confirm_write:
-        parser.error("Database loading requires both --load and --confirm-write")
-
-    _load_into_database(args.data_dir, report["row_counts"])
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

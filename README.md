@@ -17,11 +17,14 @@ This repository contains the complete Data Analyst Technical Assessment for **De
 │       ├── volume_forecast.csv # 4-week forecast × 6 hubs
 │       └── costs.csv           # 5 cost types
 ├── deliverables/
-│   ├── dashboard/              # Interactive HTML dashboard
-│   │   └── index.html
+│   ├── dashboard/              # Dashboard deployment instructions
 │   ├── presentation/           # Executive presentation (8 slides)
 │   │   └── executive_presentation.html
 │   └── sql_results/            # Q1-Q7 CSV outputs
+├── src/
+│   └── index.html              # Interactive frontend served by Vercel
+├── api/
+│   └── dashboard.js            # Vercel API proxy for aggregate views
 ├── docs/
 │   ├── agent-discovery.md      # Repository inventory & data profile
 │   ├── assumptions.md          # Documented gaps & assumptions
@@ -48,8 +51,10 @@ This repository contains the complete Data Analyst Technical Assessment for **De
 │   ├── 06_q6_cost_per_delivered_order.sql
 │   ├── 07_q7_staffing_forecast.sql
 │   ├── assessment_raw_schema.sql  # Current private raw schema definition
-│   ├── dashboard_views.sql        # Public, aggregate-only dashboard contract
-│   └── migrations/                # Applied Supabase migration SQL
+│   └── dashboard_views.sql        # Public, aggregate-only dashboard contract
+├── supabase/
+│   ├── config.toml                # Supabase CLI project configuration
+│   └── migrations/                # Versioned database migrations
 ├── tests/
 │   └── test_metrics.py         # Metric calculation tests
 ├── .mcp.json                   # Supabase MCP config (no secrets)
@@ -99,7 +104,7 @@ python scripts/run_sql_analysis_v3.py
 
 ```bash
 # Serve the static page; the Supabase-backed API requires Vercel
-python -m http.server 8080 --directory deliverables/dashboard
+python -m http.server 8080 --directory src
 ```
 
 The Supabase-backed dashboard API runs on Vercel. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in Vercel; see `deliverables/dashboard/README.md`.
@@ -147,7 +152,7 @@ pytest tests/test_metrics.py -v
 | Q8 Hiring Evaluation | 50% (part) | ✅ Complete | `reports/strategic_memo.md` §Q8 |
 | Q9 Budget Allocation | 50% (part) | ✅ Complete | `reports/strategic_memo.md` §Q9 |
 | Q10 Risk Register | 50% (part) | ✅ Complete | `reports/strategic_memo.md` §Q10 |
-| Dashboard | 25% | Implemented locally; Vercel deploy and data import pending | `deliverables/dashboard/` |
+| Dashboard | 25% | Implemented locally; Vercel deploy and data import pending | `src/`, `api/` |
 | Presentation | 10% | ✅ Complete | `deliverables/presentation/executive_presentation.html` |
 | Tests | — | ✅ Complete | `tests/test_metrics.py` |
 

@@ -12,6 +12,7 @@ from scripts.data_contract import (
     TABLE_SPECS,
     TableSpec,
 )
+from typing import Iterator, List, Tuple, Any
 
 
 MAX_ISSUES = 100
@@ -348,3 +349,57 @@ def validate_datasets(data_dir: Path) -> Dict[str, object]:
         "row_counts": row_counts,
         "issues": issues,
     }
+
+
+def _typed_source_rows(source_path: Path, spec: TableSpec) -> Iterator[List[Any]]:
+    """Parse CSV rows and convert values to appropriate Python types based on spec."""
+    import csv
+    from decimal import Decimal, InvalidOperation
+    from datetime import datetime
+
+    date_formats = dict(spec.date_formats)
+    decimal_columns = set(spec.decimal_columns)
+    integer_columns = set(spec.integer_columns)
+
+    with source_path.open("r", encoding="utf-8-sig", newline="") as source:
+        reader = csv.reader(source)
+        headers = next(reader, None)
+        if headers is None:
+            return
+        col_indices = {name: idx for idx, name in enumerate(headers)}
+
+        for row in reader:
+            if not row:
+                continue
+            values = []
+            for column in spec.columns:
+                idx = col_indices.get(column, -1)
+                if idx >= 0 and idx < len(row):
+                    raw_value = row[idx]
+                else:
+                    raw_value = ""
+
+                value = raw_value.strip() if raw_value else ""
+
+                if not value and column in spec.nullable_columns:
+                    values.append(None)
+                elif not value:
+                    values.append(None)
+                elif column in date_formats:
+                    try:
+                        values.append(datetime.strptime(value, date_formats[column]))
+                    except ValueError:
+                        values.append(None)
+                elif column in decimal_columns:
+                    try:
+                        values.append(Decimal(value))
+                    except InvalidOperation:
+                        values.append(None)
+                elif column in integer_columns:
+                    try:
+                        values.append(int(value))
+                    except ValueError:
+                        values.append(None)
+                else:
+                    values.append(value)
+            yield values

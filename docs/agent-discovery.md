@@ -12,7 +12,9 @@
 - `prompts/00-run-orchestrator.md` through `prompts/05-final-review.md` — staged assessment prompts.
 - `deliverables/Data Analyst Technical Assessment.md` — assessment brief and business rules.
 - `data/raw/` — six supplied CSV datasets.
-- `data/processed/`, `data/exports/`, `sql/migrations/`, `sql/validation/`, `deliverables/reports/`, `deliverables/dashboard/`, `deliverables/presentation/`, `deliverables/sql_results/`, and `tests/` — work areas for assessment outputs; the dashboard now contains a Vercel API route and static client.
+- `supabase/config.toml` and `supabase/migrations/` — Supabase CLI configuration and the versioned schema/view migrations.
+- `src/index.html` — static dashboard frontend; `api/dashboard.js` — Vercel serverless API proxy.
+- `data/processed/`, `data/exports/`, `sql/validation/`, `deliverables/reports/`, `deliverables/dashboard/`, `deliverables/presentation/`, `deliverables/sql_results/`, and `tests/` — assessment work areas and deliverables.
 - `scripts/` — now contains the source contract, read-only inspection/validation tools, and guarded loader; it originally contained only a placeholder.
 - `sql/` — contains the review-only raw schema proposal; the original folder contained only a placeholder.
 - `skills-lock.json` — skills lock/configuration file.

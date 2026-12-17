@@ -1,6 +1,6 @@
 # Vercel dashboard deployment
 
-The dashboard is a static HTML page served by Vercel with a same-origin serverless API route. The route can read only the six allowlisted aggregate views in `public`; it does not expose a service-role key or raw table access.
+The dashboard frontend lives in `src/` and is served by Vercel with a same-origin serverless API route. The route can read only the six allowlisted aggregate views in `public`; it does not expose a service-role key or raw table access.
 
 ## Configure Vercel
 
@@ -8,7 +8,7 @@ The dashboard is a static HTML page served by Vercel with a same-origin serverle
 2. Set these server-side environment variables for the deployment:
    - `SUPABASE_URL`: `https://idzvwyffmfngnuqohbkb.supabase.co`
    - `SUPABASE_PUBLISHABLE_KEY`: the project's publishable API key from Supabase.
-3. Deploy. The root `vercel.json` serves `deliverables/dashboard/` as static output. The API endpoint is `/api/dashboard?view=<allowlisted-view>`.
+3. Deploy. The root `vercel.json` serves `src/` as static output. The API endpoint is `/api/dashboard?view=<allowlisted-view>`.
 
 The publishable key is intended for public applications. Never place a `service_role` or secret key in this project or Vercel client-side environment variables.
 
