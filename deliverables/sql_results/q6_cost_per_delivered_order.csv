@@ -1,0 +1,13 @@
+hub_id,hub_name,week_label,delivered_orders,hold_penalty_cost,return_penalty_cost,fixed_salary_cost,total_cost,cost_per_delivered_order
+H01,Greenfield,Week 1,1698,4770,3740,45500,54010,31.81
+H01,Greenfield,Week 2,2210,5040,5720,45500,56260,25.46
+H02,Lakeview,Week 1,1469,3630,3135,50050,56815,38.68
+H02,Lakeview,Week 2,1532,3690,4125,50050,57865,37.77
+H03,Riverside,Week 1,1498,18810,8580,54600,81990,54.73
+H03,Riverside,Week 2,1981,26220,10780,54600,91600,46.24
+H04,Hillcrest,Week 1,1687,4830,5225,40950,51005,30.23
+H04,Hillcrest,Week 2,2111,5460,6765,40950,53175,25.19
+H05,Brookside,Week 1,1631,5130,12155,50050,67335,41.28
+H05,Brookside,Week 2,1780,5580,12980,50050,68610,38.54
+H06,Westwood,Week 1,1687,3720,3245,40950,47915,28.4
+H06,Westwood,Week 2,1794,4380,4675,40950,50005,27.87
