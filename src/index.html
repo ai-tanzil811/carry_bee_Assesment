@@ -319,6 +319,87 @@
                     </table>
                 </div>
             </div>
+
+            <!-- Downloads Tab -->
+            <div class="p-6 tab-content hidden" id="tab-downloads">
+                <div class="mb-6">
+                    <h3 class="font-semibold text-gray-900 mb-2">Download Data Files</h3>
+                    <p class="text-sm text-gray-500 mb-4">All CSV exports and the SQLite database from the analysis. Files are served from the <code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono">src/sql_results/</code> directory.</p>
+                </div>
+
+                <!-- SQL Results (CSV) -->
+                <div class="mb-8">
+                    <h4 class="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Query Results (Q1–Q7) — CSV Files
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="csv-downloads">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Full Database -->
+                <div class="mb-8">
+                    <h4 class="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path></svg>
+                        Full Analysis Database
+                    </h4>
+                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="font-medium text-gray-900">analysis.db</p>
+                                <p class="text-sm text-gray-500">SQLite database with all raw assessment data — orders, events, agents, hubs, attempts</p>
+                                <p class="text-xs text-gray-400 mt-1">~6.6 MB • Created: 2026-12-18</p>
+                            </div>
+                            <a href="sql_results/analysis.db" download class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                Download Database (6.6 MB)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documentation -->
+                <div class="mb-8">
+                    <h4 class="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Documentation & Reports
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <a href="../deliverables/presentation/executive_presentation.html" target="_blank" class="block p-4 bg-white border border-gray-200 rounded-lg hover:border-green-300 hover:shadow-md transition-all">
+                            <p class="font-medium text-gray-900">Executive Presentation (HTML)</p>
+                            <p class="text-sm text-gray-500">8-slide strategic analysis presentation (Q8–Q10)</p>
+                        </a>
+                        <a href="../deliverables/dashboard/README.md" target="_blank" class="block p-4 bg-white border border-gray-200 rounded-lg hover:border-green-300 hover:shadow-md transition-all">
+                            <p class="font-medium text-gray-900">Dashboard README</p>
+                            <p class="text-sm text-gray-500">Data dictionary, methodology, and usage notes</p>
+                        </a>
+                        <a href="../reports/strategic_memo.md" target="_blank" class="block p-4 bg-white border border-gray-200 rounded-lg hover:border-green-300 hover:shadow-md transition-all">
+                            <p class="font-medium text-gray-900">Strategic Memo (Markdown)</p>
+                            <p class="text-sm text-gray-500">Detailed Q8–Q10 analysis with assumptions and methodology</p>
+                        </a>
+                        <a href="../sql/" target="_blank" class="block p-4 bg-white border border-gray-200 rounded-lg hover:border-green-300 hover:shadow-md transition-all">
+                            <p class="font-medium text-gray-900">SQL Scripts Directory</p>
+                            <p class="text-sm text-gray-500">Q1–Q7 analysis queries (01_q1_daily_productivity.sql through 07_q7_forecast_staffing.sql)</p>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Usage Notes -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Usage Notes
+                    </h4>
+                    <ul class="text-sm text-blue-800 space-y-1">
+                        <li>• CSV files are static exports — open in Excel, Google Sheets, or any data tool</li>
+                        <li>• The <code class="bg-blue-100 px-1.5 py-0.5 rounded text-xs font-mono">analysis.db</code> can be opened with DB Browser for SQLite, DBeaver, or Python/R</li>
+                        <li>• All query results are reproducible from the raw data in the database</li>
+                        <li>• See <code class="bg-blue-100 px-1.5 py-0.5 rounded text-xs font-mono">sql/</code> directory for the exact SQL used to generate each CSV</li>
+                        <li>• Dashboard data is embedded from these same CSV files for offline viewing</li>
+                    </ul>
+                </div>
+            </div>
         </div>
 
         <!-- Footer -->
