@@ -255,4 +255,61 @@ print("\n=== Q7 Forecast Staffing ===")
 print(cols)
 for row in rows: print(row)
 
+# Q6: Cost per Delivered Order
+q6_sql = """
+WITH weekly_metrics AS (
+    SELECT
+        a.hub_id,
+        CASE
+            WHEN date(l.event_time) BETWEEN '2026-10-13' AND '2026-10-19' THEN 'Week 1'
+            WHEN date(l.event_time) BETWEEN '2026-10-20' AND '2026-10-26' THEN 'Week 2'
+        END AS week_label,
+        -- Count holds
+        sum(CASE WHEN l.status = 'Hold' THEN 1 ELSE 0 END) as total_holds,
+        -- Count returns
+        sum(CASE WHEN l.status = 'Returned' THEN 1 ELSE 0 END) as total_returns,
+        -- Count delivered orders (unique orders delivered)
+        count(DISTINCT CASE WHEN l.status = 'Delivered' THEN l.order_id ELSE NULL END) as delivered_orders,
+        -- Count active agents for salary
+        (SELECT count(*) FROM assessment_raw_agents WHERE hub_id = a.hub_id AND active_status = 'Active') as active_agents
+    FROM assessment_raw_order_logs l
+    JOIN assessment_raw_agents a ON l.agent_id = a.agent_id
+    WHERE date(l.event_time) BETWEEN '2026-10-13' AND '2026-10-26'
+    GROUP BY a.hub_id, week_label
+),
+cost_calc AS (
+    SELECT
+        wm.hub_id,
+        h.hub_name,
+        wm.week_label,
+        wm.delivered_orders,
+        -- Hold penalties: 30 BDT per hold
+        (wm.total_holds * 30) as hold_penalty_cost,
+        -- Return penalties: 55 BDT per return
+        (wm.total_returns * 55) as return_penalty_cost,
+        -- Fixed salary: 650 BDT per agent per working day (7 days per week)
+        (wm.active_agents * 650 * 7) as fixed_salary_cost,
+        -- Total cost
+        (wm.total_holds * 30) + (wm.total_returns * 55) + (wm.active_agents * 650 * 7) as total_cost
+    FROM weekly_metrics wm
+    JOIN assessment_raw_hubs h ON wm.hub_id = h.hub_id
+)
+SELECT
+    hub_id,
+    hub_name,
+    week_label,
+    delivered_orders,
+    hold_penalty_cost,
+    return_penalty_cost,
+    fixed_salary_cost,
+    total_cost,
+    CASE WHEN delivered_orders > 0 THEN round(total_cost * 1.0 / delivered_orders, 2) ELSE NULL END as cost_per_delivered_order
+FROM cost_calc
+ORDER BY hub_id, week_label;
+"""
+cols, rows = run_query_to_csv(conn, q6_sql, out_dir / "q6_cost_per_delivered_order.csv")
+print("\n=== Q6 Cost per Delivered Order ===")
+print(cols)
+for row in rows: print(row)
+
 conn.close()
