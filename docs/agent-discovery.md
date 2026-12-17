@@ -3,6 +3,7 @@
 ## Repository inventory
 
 - `AGENTS.md` — repository workflow, data, safety, and deliverable instructions.
+- `README.md` — current repository map and implementation status.
 - `.github/copilot-instructions.md` — assessment-specific assistant instructions.
 - `.github/skills/courier-assessment/SKILL.md` — assessment workflow skill.
 - `.mcp.json` — MCP server configuration; server name observed: `supabase`. Configuration values are intentionally not reproduced here.
@@ -12,14 +13,15 @@
 - `deliverables/Data Analyst Technical Assessment.md` — assessment brief and business rules.
 - `data/raw/` — six supplied CSV datasets.
 - `data/processed/`, `data/exports/`, `sql/migrations/`, `sql/validation/`, `deliverables/reports/`, `deliverables/dashboard/`, `deliverables/presentation/`, `deliverables/sql_results/`, and `tests/` — work areas created for the requested structure; no analysis deliverables were present at discovery.
-- `scripts/` and `sql/` — existed before restructuring with only `.gitkeep` placeholders.
+- `scripts/` — now contains the source contract, read-only inspection/validation tools, and guarded loader; it originally contained only a placeholder.
+- `sql/` — contains the review-only raw schema proposal; the original folder contained only a placeholder.
 - `skills-lock.json` — skills lock/configuration file.
 
 No workbook or XLSX file was present. No root `agent.md` or `README.md` existed before this restructure; `AGENTS.md` was present.
 
 ## Supabase inspection
 
-The configured Supabase MCP server responded to read-only metadata requests. Available non-system schemas included `public`; no tables were found in `public`. Assessment tables were therefore not present there. Server credentials and configuration values are not included in this report.
+The configured Supabase MCP server responded to read-only metadata requests. `public` has no base tables. Other listed tables are in Supabase-managed `auth`, `realtime`, `storage`, and `vault` schemas; no assessment tables or application-owned schema were found. These managed schemas are outside the assessment and must not be modified. Server credentials and configuration values are not included in this report.
 
 ## CSV inventory and data profile
 
@@ -42,3 +44,5 @@ All six CSVs are UTF-8/UTF-8-BOM-readable, have headers, and contain no fully du
 - No XLSX workbook is present to inspect for sheet names or additional values.
 - The brief defines date boundaries, attempt-event semantics, capacity, and operating days; see it before applying those business rules in analysis.
 - Empty work areas do not imply that assessment deliverables or source files have been created.
+- A repeatable PowerShell CSV header/row/null check is recorded in `docs/requirements-traceability.md`.
+- The implemented Python validation suite reports no schema, key, foreign-key, domain, type, or forecast-window issues for the supplied CSVs.
