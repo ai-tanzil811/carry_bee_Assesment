@@ -961,6 +961,31 @@
 
         // ==================== INIT ====================
 
+        // ==================== CSV DOWNLOAD DATA ====================
+
+        const CSV_FILES = [
+            { file: 'q1_daily_productivity_sample.csv', label: 'Q1 — Daily Productivity (Sample)', desc: 'Agent-level daily attempts, delivered, held, returned (Week 1)' },
+            { file: 'q1_hub_summary.csv', label: 'Q1 — Hub Summary', desc: 'Aggregated hub-level daily productivity metrics' },
+            { file: 'q2_hub_utilisation.csv', label: 'Q2 — Hub Utilisation', desc: 'Weekly attempts, capacity, utilisation % per hub' },
+            { file: 'q3_hold_reasons_summary.csv', label: 'Q3 — Hold Reasons Summary', desc: 'Hold counts by reason, type (agent/customer), and hub (Week 2)' },
+            { file: 'q4_held_orders_outcome.csv', label: 'Q4 — Held Orders Outcome', desc: 'Final outcomes (delivered/returned/held) for held orders by hub' },
+            { file: 'q5_high_return_agents.csv', label: 'Q5 — High Return Agents', desc: 'Top agents by return rate with attempt/return counts' },
+            { file: 'q6_cost_per_delivered_order.csv', label: 'Q6 — Cost per Delivered Order', desc: 'Cost breakdown and cost per delivered order by hub' },
+            { file: 'q7_forecast_staffing.csv', label: 'Q7 — Forecast Staffing', desc: '4-week forecast: expected orders, required attempts, required agents, gaps' }
+        ];
+
+        function populateCSVDownloads() {
+            const container = document.getElementById('csv-downloads');
+            const html = CSV_FILES.map(f =>
+                `<a href="sql_results/${f.file}" download class="block p-4 bg-white border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-md transition-all group">
+                    <p class="font-medium text-gray-900 group-hover:text-blue-600">${f.label}</p>
+                    <p class="text-sm text-gray-500 mt-1">${f.desc}</p>
+                    <p class="text-xs text-gray-400 mt-2 font-mono">${f.file}</p>
+                </a>`
+            ).join('');
+            container.innerHTML = html;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             populateOverviewTables();
             populateUtilTable();
@@ -968,6 +993,7 @@
             populateHeldOutcomesTable();
             populateStaffingTable();
             populateAgentReturnsTable();
+            populateCSVDownloads();
             initTabs();
 
             // Initialize first tab charts
