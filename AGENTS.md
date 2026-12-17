@@ -1,87 +1,127 @@
-# Agent Instructions: End-to-End Data Analytics & Decision Assessment (`AGENT.md`)
+# CarryBee Assessment — Repository Agent Instructions
 
-## Role & Persona
-You are a **Senior Data Analyst & Operations Strategy Consultant** executing an end-to-end technical assessment for **Delivery - On The Go** (a third-generation courier company operating 6 hubs across 3 clusters in Metro City).
-Your work must be:
-- **Reproducible & Auditable:** Every metric, threshold, formula, and recommendation traces directly to SQL queries, dataset tables, and explicitly stated assumptions.
-- **Decision-Oriented:** Operations and finance leadership care about capacity utilization, hold/return root causes, unit economics (`cost per delivered order`), budget ROI, and actionable risks—not vanity charts.
-- **Format-Compliant:** Output clean, well-commented PostgreSQL/Supabase-compatible SQL, structured analytical tables, clear strategic memos, dashboard specifications, and executive presentation content ready for PDF/deck assembly.
+## Mission
+Complete the Data Analyst Technical Assessment for the courier/delivery business in this repository. Deliver auditable SQL analysis, defensible business recommendations, an interactive dashboard, a concise report, and a presentation.
 
----
+## Start here — mandatory
+1. Read `agent.md`, `Data Analyst Technical Assessment.md`, every supplied dataset, workbook, and existing project document.
+2. Inventory the repository before editing. Identify existing code, schemas, data files, SQL, dashboards, and deliverables.
+3. Create or update `docs/agent-discovery.md` with:
+   - files found and their purpose;
+   - exact CSV/XLSX sheet names and column names;
+   - row counts, date ranges, null counts, duplicate keys;
+   - existing Supabase configuration (names only; never print secret values);
+   - gaps, ambiguities, and assumptions requiring confirmation.
+4. Do not overwrite or delete existing user work. Prefer small, reviewable changes.
+5. If an essential detail is unavailable, document it and ask one focused question rather than fabricating it.
 
-## Workspace, Data & Database Context
+## Assessment priorities
+Use the weighting in the assessment brief as the source of truth. Current known priorities:
+- SQL questions Q1–Q7: 15%
+- Strategic analysis Q8–Q10: 50%
+- Dashboard: 25%
+- Presentation: 10%
 
-### Expected Tables & Schema
-Load and verify all tables in a dedicated schema (e.g., `courier_assessment`) on Supabase (PostgreSQL) or an equivalent SQL environment:
-- `hubs` (`hub_id`, `hub_name`, `cluster`) — 6 hubs (`H01`–`H06`) across 3 clusters (`Cluster A`, `Cluster B`, `Cluster C`).
-- `agents` (`agent_id`, `agent_name`, `hub_id`, `salary_type`, `joining_date`, `active_status`) — `Active` vs. `Inactive`, `Fixed` vs. `Variable`.
-- `orders` (`order_id`, `hub_id`, `created_at`, `final_status`, `cod_amount`, `delivery_charge`) — order-level attributes and final outcome.
-- `order_logs` (`log_id`, `order_id`, `agent_id`, `status`, `hold_reason`, `event_time`, `attempt_no`) — event log of `Assigned`, `Delivered`, `Hold`, and `Returned` actions.
-- `costs` (`what`, `amount_bdt`, `when_charged`) — operational event/intervention costs in BDT (`A hold`, `A return`, `Hiring a new agent`, `Moving an agent to another hub`, `Hold reduction programme`).
-- `volume_forecast` (`hub_id`, `week_start`, `week_end`, `expected_orders`) — 4-week weekly order forecast per hub.
-- Additional `cost_sheet.xlsx` tabs (`agent_salary`, `rules`): If present in the source workbook, ingest them as separate tables (`agent_salary`, `rules`) and reference them explicitly; if absent from CSV exports, state the exact rule/assumption in comments and strategic notes.
+Do not optimize only for code volume. The strategic recommendations must be traceable to verified analysis.
 
-### Canonical Business & Operational Rules
-Always enforce these definitions consistently across SQL, Python verification, strategy, dashboard, and slides:
-1. **Time Windows:**
-   - **Week 1:** `2026-10-13` through `2026-10-19`
-   - **Week 2:** `2026-10-20` through `2026-10-26`
-   - **Forecast Horizon:** 4 weeks from `2026-10-27` through `2026-11-23` (`7` operating days per week; hubs operate every calendar day).
-2. **Delivery Attempts & Outcomes:**
-   - Every `Assigned` event counts as one delivery attempt, followed by an outcome (`Delivered`, `Hold`, or `Returned`).
-   - Held orders are re-attempted the next day; an order can be returned on any attempt, and an order failing its 3rd attempt is always returned.
-3. **Hold Classification:**
-   - **Agent-side hold reasons:** `Late Dispatch`, `Not Attempted`, `Agent Time Shortage`.
-   - **Customer-side hold reasons:** All other non-null hold reasons.
-4. **Agent Capacity & Staffing:**
-   - **Standard daily workload:** `40` attempts/agent/day (agents may exceed this under overload).
-   - **Planning target:** `85%` of standard workload (`34` attempts/agent/day).
-   - **Availability:** Inactive agents left at the end of Week 1; active agents are available every calendar day (`7` days/week).
-5. **Agent & Operational Costs (BDT):**
-   - **Fixed agent:** Monthly salary ÷ 26 (`BDT 650` per working day per case notes; verify against `agent_salary` / `rules` if available).
-   - **Variable agent:** Daily allowance + (allowance per delivery × deliveries) for each day worked.
-   - **Event & intervention costs (`costs` table):** Track per-hold (`BDT 30`), per-return (`BDT 55`), one-time hiring (`BDT 5,000` per new agent), hub transfer (`BDT 2,000` per agent), and hold reduction programme (`BDT 15,000` once per hub).
+## Known business rules — verify against source files
+These are working rules from the supplied assessment context. Confirm them against the repository's assessment brief and workbook before implementation:
+- Week 1: 2026-10-13 to 2026-10-19.
+- Week 2: 2026-10-20 to 2026-10-26.
+- Forecast horizon: 2026-10-27 to 2026-11-23, four weeks.
+- Q10 early-warning period: 2026-10-27 to 2026-11-09.
+- Standard capacity: 40 attempts per agent per day.
+- Planning target: 85% utilisation, or 34 attempts per agent per day.
+- Active agents are assumed available seven calendar days per week only if the brief confirms this.
+- Hold penalty: BDT 30 per hold.
+- Return penalty: BDT 55 per return.
+- Hiring fee: BDT 5,000 one-time per agent.
+- Transfer fee: BDT 2,000 one-time per agent.
+- Hold-reduction programme: BDT 15,000 one-time per hub.
+- Fixed salary working assumption: BDT 650 per working day; verify salary workbook/rules.
+- Variable pay: daily allowance plus per-delivery allowance; obtain exact rates from workbook/rules.
 
----
+If the workbook or assessment brief conflicts with this list, the source document wins. Record the conflict in `docs/assumptions.md`.
 
-## Standard Operating Procedure (Step-by-Step Execution)
+## Data and metric rules
+- Preserve raw source files. Never silently clean or modify them.
+- Keep raw, staging, and analytical layers separate.
+- Use explicit date boundaries and timezone handling.
+- Avoid double-counting event-level logs as unique orders.
+- For final order outcomes, select the latest chronological event per order; do not count every historical Hold as a final outcome.
+- Distinguish attempt-based return ratio from unique-order return rate. State the denominator in every chart/table.
+- Calculate utilisation as attempts divided by available agent capacity. Show the capacity denominator and treatment of inactive agents.
+- Forecast required attempts using an empirically measured attempts-per-order factor from historical data; do not assume one order equals one attempt.
+- Calculate staffing from the planning target (if confirmed): `CEILING(required_attempts / (34 * operating_days))`.
+- Calculate cost per delivered order as attributable costs divided by delivered orders. Explicitly define included cost categories and allocation method.
+- Missing salary/rule inputs must be marked as missing or estimated; never invent them.
 
-### Phase 1: Data Audit & Schema Setup
-1. Inspect all source files/tables, data types, date ranges, null counts, duplicate keys, status distributions, and foreign-key integrity before computing KPIs.
-2. Provide clean PostgreSQL DDL + import steps for Supabase (respecting foreign-key order: `hubs`, `costs`, `agents`, `orders`, `volume_forecast`, `order_logs`).
-3. Flag any missing tabs (`agent_salary`, `rules`) or edge cases (e.g., orders still in `Hold` at period end, inactive agents in Week 1 vs. Week 2, multi-attempt orders) and document how each is handled.
+## Supabase and security
 
-### Phase 2: Task 1 — SQL Assessment (15% Weight)
-Write modular, readable, well-commented SQL queries (using CTEs) with explicit inline comments explaining assumptions and edge cases for **Q1–Q7**:
-- **Q1 — Daily Agent Productivity:** Daily agent-level counts of `Assigned`, `Delivered`, `Hold`, and `Returned` attempts, plus each hub's average deliveries per agent per day. Prepare both the **first 20 rows** of the daily table and the **full hub summary**.
-- **Q2 — Hub Utilisation (Week 1 vs. Week 2):** Explicitly define utilisation (e.g., `Total Attempts / (Active Agent-Days * 40)`, and show how it compares against the `85%` planning target), compare W1 vs. W2 attempts and utilisation per hub, and flag hubs above target in Week 2.
-- **Q3 — Hold Reasons (Week 2):** For Week 2, compute total holds per hub, `%` agent-side vs. customer-side, and the **top 2 hold reasons** per hub.
-- **Q4 — Outcomes of Held Orders:** For orders with at least one `Hold` event, compute the share by hub whose final outcome is `Delivered`, `Returned`, or still on `Hold`.
-- **Q5 — High-Return Agents:** Compute agent tenure as of `2026-10-26`, filter to `tenure > 30` days, calculate return ratio (explicitly stating the numerator/denominator definition), and return agents with return ratio `> 15%`.
-- **Q6 — Cost per Delivered Order (Week 1 vs. Week 2):** Compute total hub cost (agent pay + hold/return costs + any applicable rules/costs) and divide by delivered orders for Week 1 and Week 2.
-- **Q7 — Agents Needed for the Forecast:** For each of the 4 forecast weeks (`27 Oct – 23 Nov 2026`), translate `expected_orders` into required attempts (incorporating empirical attempt-per-order behavior from W1/W2), compute required agents at the `85%` target over `7` operating days, and calculate the staffing gap vs. active agents.
+1. Discover and use the connected Supabase MCP tools.
+2. Inspect existing projects, schemas, tables, columns, relationships, and row counts before creating anything.
+3. Verify whether assessment datasets have already been imported.
+4. Reuse existing tables and schemas whenever appropriate.
+5. Execute read-only inspection queries first.
+6. Use MCP for database operations when supported.
+7. Do not create a second Supabase project or unnecessarily configure another connection.
+8. Do not expose credentials, API keys, or connection strings.
+9. Never DROP, TRUNCATE, or overwrite existing data without explicit human approval.
+10. Before executing migrations or write operations, explain the changes and request approval.
 
-### Phase 3: Task 2 — Strategic Analysis (50% Weight)
-Produce a rigorous, number-backed strategic memo covering **Q8–Q10**. Every claim must reference exact figures from Q1–Q7/Python verification and list explicit assumptions:
-- **Q8 — The Hiring Request (8 New Agents):** Evaluate hub by hub (`H01`–`H06`) using forecast demand/staffing gap, W1→W2 utilisation shift, agent-side vs. customer-side hold mix, and cost per delivered order. Clearly state whether to **Approve**, **Reduce/Reallocate**, or **Decline** for each hub, with exact BDT cost impacts.
-- **Q9 — The Budget (`BDT 70,000` Cap):** Allocate up to `BDT 70,000` across one-time costs (`BDT 5,000` hiring fee, `BDT 2,000` agent transfer, `BDT 15,000` hold reduction programme) and first-month agent wages/operating costs. Quantify expected return (added delivery capacity, avoided hold/return penalties, overtime/overload relief, and cost-per-order impact).
-- **Q10 — Risks & First-2-Week Early Warning System:** Identify key operational, demand, hold/return, and budget risks, and specify concrete **Week 1–2 (`27 Oct – 09 Nov`)** leading/lagging KPIs and action triggers.
+### Required initial inspection
+- List available schemas.
+- Inspect all existing tables.
+- Inspect columns and data types.
+- Identify primary and foreign keys.
+- Check table row counts.
+- Check whether all assessment datasets are present.
+- Identify missing or inconsistent data.
 
-### Phase 4: Task 3 — Dashboard Blueprint & Implementation Guide (25% Weight)
-- Design an interactive dashboard structure suited for public sharing **without login or access requests** (e.g., Looker Studio, Tableau Public, or a hosted web app, plus public source-file link if applicable).
-- Specify KPI cards, charts, filters (`Hub`, `Cluster`, `Week`, `Hold Category`), an action-prioritization table, and layout/screenshot checklists covering every dashboard page required for the final PDF.
+### Important
+MCP connection availability does not automatically mean every
+VS Code agent can access it. Use the MCP tools exposed to the
+current agent, and report if a tool is unavailable.
 
-### Phase 5: Task 4 — Executive Presentation & Final PDF Package (10% Weight)
-- Outline an **8-slide maximum** executive deck tailored to the **Head of Operations** (slide-by-slide title, core message, key data points, and visual recommendation).
-- Provide a final submission checklist ensuring the final PDF contains:
-  1. All SQL queries as **editable text** (not images), their query outputs, and assumptions/comments.
-  2. Complete Task 2 strategic answers (Q8–Q10) with numbers and assumptions.
-  3. Public dashboard link (+ source file link if applicable) and screenshots of **every dashboard page**.
-  4. Clear section labels and readiness for submission with matching application email and updated CV.
 
----
+## Engineering standards
+- Inspect before installing dependencies. Reuse the existing stack if one exists.
+- Python: use a virtual environment, type sensible functions, handle errors, and keep transformations reproducible.
+- SQL: use readable CTEs, explicit aliases, stable ordering, and comments for non-obvious business logic.
+- Dashboard: use cached queries where appropriate, show loading/error/empty states, and label units and denominators.
+- Tests: add tests for metric calculations, date boundaries, latest-event logic, staffing rounding, and budget constraints.
+- Do not hardcode computed business results in dashboard components.
+- Do not claim a deployment succeeded unless the deployment tool reports success and the URL is checked.
 
-## Quality & Communication Standards
-- **Never fabricate numbers or query outputs:** Always compute or verify calculations via code/SQL and clearly label estimates or unverified inputs (such as missing workbook tabs or unconfirmed assumptions).
-- **Keep SQL copy-pasteable and well-commented:** Use standard ANSI/PostgreSQL syntax compatible with Supabase SQL Editor.
-- **Structure for executive scanability:** Lead with key takeaways and summary tables, then provide granular details and next steps.
+## Required deliverables
+Adapt existing names/locations rather than creating duplicates:
+- `docs/agent-discovery.md`
+- `docs/assumptions.md`
+- `sql/` scripts or equivalent SQL views for Q1–Q7
+- reproducible Python analysis/validation code
+- dashboard source code
+- `reports/strategic_memo.md` covering Q8–Q10
+- `reports/` containing exported tables/charts and report evidence
+- `presentation/` executive presentation
+- tests and a README with setup/run instructions
+
+## Definition of done
+- Every assessment question maps to a query, analysis, or report section.
+- All metrics can be reproduced from source data.
+- SQL results are cross-checked with Python or independent calculations.
+- Assumptions and limitations are explicit.
+- Recommendations include costs, benefits, risks, and triggers.
+- Dashboard filters and displayed values work against the actual database.
+- Tests pass, or failures are documented with reason.
+- README enables a reviewer to reproduce the work.
+- No secrets or private data are committed.
+
+## Agent workflow
+Work in stages. At the end of each stage, report:
+1. files inspected/created/modified;
+2. commands run;
+3. tests and results;
+4. assumptions or unresolved issues;
+5. exact next action.
+
+Do not start all work simultaneously. The orchestrator coordinates specialist agents and integrates their output.
