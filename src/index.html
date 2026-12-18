@@ -10,44 +10,63 @@
     <style>
         * { font-family: 'Inter', sans-serif; }
         .chart-container { position: relative; height: 300px; width: 100%; }
-        .stat-card { transition: transform 0.2s, box-shadow 0.2s; }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04); }
         .status-badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
         .status-ok { background: #dcfce7; color: #166534; }
         .status-warn { background: #fef3c7; color: #92400e; }
         .status-critical { background: #fee2e2; color: #991b1b; }
-        .tab-btn { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; transition: all 0.2s; }
-        .tab-btn.active { background: #3b82f6; color: white; }
-        .tab-btn:not(.active) { background: #f3f4f6; color: #374151; }
-        .tab-btn:not(.active):hover { background: #e5e7eb; }
-        .hub-badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; }
+        .tab-btn { padding: 0.625rem 1.25rem; border-radius: 0.625rem; font-weight: 500; transition: all 0.2s ease; font-size: 0.875rem; }
+        .tab-btn.active { background: #2563eb; color: white; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); }
+        .tab-btn:not(.active) { background: #f1f5f9; color: #475569; }
+        .tab-btn:not(.active):hover { background: #e2e8f0; color: #1e293b; }
+        .hub-badge { display: inline-block; padding: 0.25rem 0.625rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 600; }
         .hub-H01 { background: #dbeafe; color: #1e40af; }
         .hub-H02 { background: #dcfce7; color: #166534; }
         .hub-H03 { background: #fef3c7; color: #92400e; }
         .hub-H04 { background: #fce7f3; color: #9d174d; }
         .hub-H05 { background: #e0e7ff; color: #3730a3; }
         .hub-H06 { background: #f3e8ff; color: #6b21a8; }
+
+        /* Modern scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Table improvements */
+        table { border-collapse: collapse; }
+        th { font-weight: 600; }
+        tr { transition: background-color 0.15s ease; }
+        tbody tr:hover { background-color: #f8fafc; }
+
+        /* Card shadows */
+        .card-elevated { box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.06); }
+        .card-elevated:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06); }
+
+        /* Focus states for accessibility */
+        .tab-btn:focus-visible, a:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-slate-50 min-h-screen">
     <!-- Header -->
-    <header class="bg-white shadow-sm border-b border-gray-200">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
+            <div class="flex items-center justify-between h-16 gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/25">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17V9m4 8H9m12 0a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v8a2 2 0 01-2 2z"></path>
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-xl font-bold text-gray-900">CarryBee Operations Dashboard</h1>
-                        <p class="text-xs text-gray-500">Courier/Delivery Business Analytics — Weeks 1-2 (Oct 13-26, 2026) + 4-Week Forecast</p>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight">CarryBee Operations Dashboard</h1>
+                        <p class="text-xs text-slate-500">Courier/Delivery Business Analytics — Weeks 1-2 (Oct 13-26, 2026) + 4-Week Forecast</p>
                     </div>
                 </div>
-                <div class="text-right">
-                    <p class="text-sm text-gray-500">Data Source: CSV (Static Embed)</p>
-                    <p class="text-xs text-gray-400">Last computed: 2026-12-18</p>
+                <div class="text-right hidden sm:block">
+                    <p class="text-sm text-slate-500 font-medium">Data Source: CSV (Static Embed)</p>
+                    <p class="text-xs text-slate-400">Last computed: 2026-12-18</p>
                 </div>
             </div>
         </div>
@@ -55,28 +74,28 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- KPI Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div class="stat-card bg-white rounded-xl p-5 border border-gray-200">
-                <p class="text-sm text-gray-500">Total Hubs</p>
-                <p class="text-3xl font-bold text-gray-900 mt-1" id="kpi-hubs">6</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="stat-card bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                <p class="text-sm text-slate-500 font-medium">Total Hubs</p>
+                <p class="text-3xl font-bold text-slate-900 mt-1" id="kpi-hubs">6</p>
             </div>
-            <div class="stat-card bg-white rounded-xl p-5 border border-gray-200">
-                <p class="text-sm text-gray-500">Active Agents (Wk 2)</p>
-                <p class="text-3xl font-bold text-gray-900 mt-1" id="kpi-agents">62</p>
+            <div class="stat-card bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                <p class="text-sm text-slate-500 font-medium">Active Agents (Wk 2)</p>
+                <p class="text-3xl font-bold text-slate-900 mt-1" id="kpi-agents">62</p>
             </div>
-            <div class="stat-card bg-white rounded-xl p-5 border border-gray-200">
-                <p class="text-sm text-gray-500">Orders (Wk 1-2)</p>
-                <p class="text-3xl font-bold text-gray-900 mt-1" id="kpi-orders">22,789</p>
+            <div class="stat-card bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                <p class="text-sm text-slate-500 font-medium">Orders (Wk 1-2)</p>
+                <p class="text-3xl font-bold text-slate-900 mt-1" id="kpi-orders">22,789</p>
             </div>
-            <div class="stat-card bg-white rounded-xl p-5 border border-gray-200">
-                <p class="text-sm text-gray-500">Attempts per Order</p>
-                <p class="text-3xl font-bold text-gray-900 mt-1" id="kpi-factor">1.123</p>
+            <div class="stat-card bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                <p class="text-sm text-slate-500 font-medium">Attempts per Order</p>
+                <p class="text-3xl font-bold text-slate-900 mt-1" id="kpi-factor">1.123</p>
             </div>
         </div>
 
         <!-- Tabs -->
-        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div class="border-b border-gray-200 p-2 flex flex-wrap gap-1" id="tab-buttons">
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm card-elevated">
+            <div class="border-b border-slate-200 p-2 flex flex-wrap gap-1" id="tab-buttons">
                 <button class="tab-btn active" data-tab="overview">Overview</button>
                 <button class="tab-btn" data-tab="utilisation">Utilisation</button>
                 <button class="tab-btn" data-tab="holds">Hold Analysis</button>
@@ -89,49 +108,52 @@
             <!-- Overview Tab -->
             <div class="p-6 tab-content" id="tab-overview">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                    <div class="bg-gray-50 rounded-lg p-4">
-                        <h3 class="font-semibold text-gray-900 mb-3">Week 1 Summary (Oct 13-19)</h3>
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Week 1 Summary (Oct 13–19)</h3>
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead>
-                                    <tr class="text-left text-gray-500 border-b border-gray-200">
-                                        <th class="pb-2 px-3">Hub</th>
-                                        <th class="pb-2 px-3 text-right">Agents</th>
-                                        <th class="pb-2 px-3 text-right">Attempts</th>
-                                        <th class="pb-2 px-3 text-right">Delivered</th>
-                                        <th class="pb-2 px-3 text-right">Utilisation</th>
+                                    <tr class="text-left text-slate-500 border-b border-slate-200">
+                                        <th class="pb-3 px-4">Hub</th>
+                                        <th class="pb-3 px-4 text-right">Agents</th>
+                                        <th class="pb-3 px-4 text-right">Attempts</th>
+                                        <th class="pb-3 px-4 text-right">Delivered</th>
+                                        <th class="pb-3 px-4 text-right">Utilisation</th>
                                     </tr>
                                 </thead>
-                                <tbody id="overview-w1-table" class="text-gray-900"></tbody>
+                                <tbody id="overview-w1-table" class="text-slate-900 divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
-                    <div class="bg-gray-50 rounded-lg p-4">
-                        <h3 class="font-semibold text-gray-900 mb-3">Week 2 Summary (Oct 20-26)</h3>
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Week 2 Summary (Oct 20–26)</h3>
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead>
-                                    <tr class="text-left text-gray-500 border-b border-gray-200">
-                                        <th class="pb-2 px-3">Hub</th>
-                                        <th class="pb-2 px-3 text-right">Agents</th>
-                                        <th class="pb-2 px-3 text-right">Attempts</th>
-                                        <th class="pb-2 px-3 text-right">Delivered</th>
-                                        <th class="pb-2 px-3 text-right">Utilisation</th>
+                                    <tr class="text-left text-slate-500 border-b border-slate-200">
+                                        <th class="pb-3 px-4">Hub</th>
+                                        <th class="pb-3 px-4 text-right">Agents</th>
+                                        <th class="pb-3 px-4 text-right">Attempts</th>
+                                        <th class="pb-3 px-4 text-right">Delivered</th>
+                                        <th class="pb-3 px-4 text-right">Utilisation</th>
                                     </tr>
                                 </thead>
-                                <tbody id="overview-w2-table" class="text-gray-900"></tbody>
+                                <tbody id="overview-w2-table" class="text-slate-900 divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h3 class="font-semibold text-blue-900 mb-2">Key Insights</h3>
-                    <ul class="text-sm text-blue-800 space-y-1" id="overview-insights">
-                        <li>• <strong>H04 Week 2</strong> at 95.87% utilisation — critically over capacity</li>
-                        <li>• <strong>H03 Week 2</strong> at 90.80% utilisation — sustained high holds (874 holds)</li>
-                        <li>• <strong>H01 Week 2</strong> at 88.64% — exceeds 85% planning target</li>
-                        <li>• Only 2 of 6 hubs (H01, H04) show sustained capacity deficits in forecast</li>
-                        <li>• H05 has highest return rates — 3 agents in top 5 for return rate</li>
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-5">
+                    <h3 class="font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Key Insights
+                    </h3>
+                    <ul class="text-sm text-blue-800 space-y-2" id="overview-insights">
+                        <li class="flex items-start gap-2"><span class="text-blue-600 mt-0.5">•</span> <strong>H04 Week 2</strong> at 95.87% utilisation — critically over capacity</li>
+                        <li class="flex items-start gap-2"><span class="text-blue-600 mt-0.5">•</span> <strong>H03 Week 2</strong> at 90.80% utilisation — sustained high holds (874 holds)</li>
+                        <li class="flex items-start gap-2"><span class="text-blue-600 mt-0.5">•</span> <strong>H01 Week 2</strong> at 88.64% — exceeds 85% planning target</li>
+                        <li class="flex items-start gap-2"><span class="text-blue-600 mt-0.5">•</span> Only 2 of 6 hubs (H01, H04) show sustained capacity deficits in forecast</li>
+                        <li class="flex items-start gap-2"><span class="text-blue-600 mt-0.5">•</span> H05 has highest return rates — 3 agents in top 5 for return rate</li>
                     </ul>
                 </div>
             </div>
@@ -139,146 +161,157 @@
             <!-- Utilisation Tab -->
             <div class="p-6 tab-content hidden" id="tab-utilisation">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Utilisation by Hub & Week</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Utilisation by Hub & Week</h3>
                         <div class="chart-container">
                             <canvas id="utilisation-chart"></canvas>
                         </div>
                     </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Attempts vs Capacity</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Attempts vs Capacity</h3>
                         <div class="chart-container">
                             <canvas id="capacity-chart"></canvas>
                         </div>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="pb-2 px-3">Hub</th>
-                                <th class="pb-2 px-3 text-right">Wk 1 Attempts</th>
-                                <th class="pb-2 px-3 text-right">Wk 1 Capacity</th>
-                                <th class="pb-2 px-3 text-right">Wk 1 Util</th>
-                                <th class="pb-2 px-3 text-right">Wk 2 Attempts</th>
-                                <th class="pb-2 px-3 text-right">Wk 2 Capacity</th>
-                                <th class="pb-2 px-3 text-right">Wk 2 Util</th>
-                                <th class="pb-2 px-3">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="util-table" class="text-gray-900"></tbody>
-                    </table>
+                <div class="bg-white rounded-xl border border-slate-200 card-elevated overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-slate-500 border-b border-slate-200 bg-slate-50">
+                                    <th class="pb-3 px-4">Hub</th>
+                                    <th class="pb-3 px-4 text-right">Wk 1 Attempts</th>
+                                    <th class="pb-3 px-4 text-right">Wk 1 Capacity</th>
+                                    <th class="pb-3 px-4 text-right">Wk 1 Util</th>
+                                    <th class="pb-3 px-4 text-right">Wk 2 Attempts</th>
+                                    <th class="pb-3 px-4 text-right">Wk 2 Capacity</th>
+                                    <th class="pb-3 px-4 text-right">Wk 2 Util</th>
+                                    <th class="pb-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="util-table" class="text-slate-900 divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Hold Analysis Tab -->
             <div class="p-6 tab-content hidden" id="tab-holds">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Hold Reasons — Week 2 (Agent vs Customer)</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Hold Reasons — Week 2 (Agent vs Customer)</h3>
                         <div class="chart-container">
                             <canvas id="hold-reasons-chart"></canvas>
                         </div>
                     </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Agent-Side Hold Share by Hub</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Agent-Side Hold Share by Hub</h3>
                         <div class="chart-container">
                             <canvas id="agent-hold-share-chart"></canvas>
                         </div>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="pb-2 px-3">Hub</th>
-                                <th class="pb-2 px-3">Hold Reason</th>
-                                <th class="pb-2 px-3 text-right">Count</th>
-                                <th class="pb-2 px-3">Type</th>
-                            </tr>
-                        </thead>
-                        <tbody id="hold-reasons-table" class="text-gray-900"></tbody>
-                    </table>
+                <div class="bg-white rounded-xl border border-slate-200 card-elevated overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-slate-500 border-b border-slate-200 bg-slate-50">
+                                    <th class="pb-3 px-4">Hub</th>
+                                    <th class="pb-3 px-4">Hold Reason</th>
+                                    <th class="pb-3 px-4 text-right">Count</th>
+                                    <th class="pb-3 px-4">Type</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hold-reasons-table" class="text-slate-900 divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Held Outcomes Tab -->
             <div class="p-6 tab-content hidden" id="tab-outcomes">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Final Outcome of Held Orders (Wk 1-2)</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Final Outcome of Held Orders (Wk 1–2)</h3>
                         <div class="chart-container">
                             <canvas id="held-outcomes-chart"></canvas>
                         </div>
                     </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Delivery Rate of Held Orders</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Delivery Rate of Held Orders</h3>
                         <div class="chart-container">
                             <canvas id="held-delivery-rate-chart"></canvas>
                         </div>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="pb-2 px-3">Hub</th>
-                                <th class="pb-2 px-3 text-right">Delivered</th>
-                                <th class="pb-2 px-3 text-right">Returned</th>
-                                <th class="pb-2 px-3 text-right">Still Held</th>
-                                <th class="pb-2 px-3 text-right">Total</th>
-                                <th class="pb-2 px-3 text-right">Delivery %</th>
-                            </tr>
-                        </thead>
-                        <tbody id="held-outcomes-table" class="text-gray-900"></tbody>
-                    </table>
+                <div class="bg-white rounded-xl border border-slate-200 card-elevated overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-slate-500 border-b border-slate-200 bg-slate-50">
+                                    <th class="pb-3 px-4">Hub</th>
+                                    <th class="pb-3 px-4 text-right">Delivered</th>
+                                    <th class="pb-3 px-4 text-right">Returned</th>
+                                    <th class="pb-3 px-4 text-right">Still Held</th>
+                                    <th class="pb-3 px-4 text-right">Total</th>
+                                    <th class="pb-3 px-4 text-right">Delivery %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="held-outcomes-table" class="text-slate-900 divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Forecast Staffing Tab -->
             <div class="p-6 tab-content hidden" id="tab-staffing">
                 <div class="mb-6">
-                    <h3 class="font-semibold text-gray-900 mb-3">4-Week Forecast Staffing Gaps (Oct 27 - Nov 23)</h3>
-                    <p class="text-sm text-gray-500 mb-4">Based on 1.123 attempts/order factor, 34 attempts/agent/day planning target (85% of 40)</p>
+                    <h3 class="font-semibold text-slate-900 mb-3">4-Week Forecast Staffing Gaps (Oct 27 – Nov 23)</h3>
+                    <p class="text-sm text-slate-500 mb-4">Based on 1.123 attempts/order factor, 34 attempts/agent/day planning target (85% of 40)</p>
                 </div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Required Agents by Hub & Week</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Required Agents by Hub & Week</h3>
                         <div class="chart-container">
                             <canvas id="staffing-chart"></canvas>
                         </div>
                     </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Staffing Gap (Required - Active)</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Staffing Gap (Required − Active)</h3>
                         <div class="chart-container">
                             <canvas id="staffing-gap-chart"></canvas>
                         </div>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="pb-2 px-3">Hub</th>
-                                <th class="pb-2 px-3">Week Starting</th>
-                                <th class="pb-2 px-3 text-right">Expected Orders</th>
-                                <th class="pb-2 px-3 text-right">Req. Attempts</th>
-                                <th class="pb-2 px-3 text-right">Req. Agents</th>
-                                <th class="pb-2 px-3 text-right">Active Agents</th>
-                                <th class="pb-2 px-3 text-right">Gap</th>
-                                <th class="pb-2 px-3">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="staffing-table" class="text-gray-900"></tbody>
-                    </table>
+                <div class="bg-white rounded-xl border border-slate-200 card-elevated overflow-hidden mb-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-slate-500 border-b border-slate-200 bg-slate-50">
+                                    <th class="pb-3 px-4">Hub</th>
+                                    <th class="pb-3 px-4">Week Starting</th>
+                                    <th class="pb-3 px-4 text-right">Expected Orders</th>
+                                    <th class="pb-3 px-4 text-right">Req. Attempts</th>
+                                    <th class="pb-3 px-4 text-right">Req. Agents</th>
+                                    <th class="pb-3 px-4 text-right">Active Agents</th>
+                                    <th class="pb-3 px-4 text-right">Gap</th>
+                                    <th class="pb-3 px-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffing-table" class="text-slate-900 divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <h4 class="font-semibold text-yellow-900 mb-2">Budget Allocation Recommendation (BDT 70,000)</h4>
-                    <ul class="text-sm text-yellow-800 space-y-1">
-                        <li>• <strong>2 hires at H04</strong>: BDT 10,000 hiring + BDT 24,400 salary = BDT 34,400</li>
-                        <li>• <strong>1 transfer H02→H01</strong>: BDT 2,000 transfer + BDT 12,200 salary = BDT 14,200</li>
-                        <li>• <strong>Hold-reduction at H03</strong>: BDT 15,000 one-time</li>
-                        <li>• <strong>Total</strong>: BDT 63,600 (BDT 6,400 reserve)</li>
+                <div class="bg-amber-50 border border-amber-100 rounded-xl p-5">
+                    <h4 class="font-semibold text-amber-900 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Budget Allocation Recommendation (BDT 70,000)
+                    </h4>
+                    <ul class="text-sm text-amber-800 space-y-2">
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></span> <strong>2 hires at H04</strong>: BDT 10,000 hiring + BDT 24,400 salary = BDT 34,400</li>
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></span> <strong>1 transfer H02→H01</strong>: BDT 2,000 transfer + BDT 12,200 salary = BDT 14,200</li>
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></span> <strong>Hold-reduction at H03</strong>: BDT 15,000 one-time</li>
+                        <li class="flex items-center gap-2 border-t border-amber-200 pt-2"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></span> <strong>Total</strong>: BDT 63,600 <span class="text-amber-600 font-medium">(BDT 6,400 reserve)</span></li>
                     </ul>
                 </div>
             </div>
@@ -286,50 +319,52 @@
             <!-- Agent Returns Tab -->
             <div class="p-6 tab-content hidden" id="tab-returns">
                 <div class="mb-6">
-                    <h3 class="font-semibold text-gray-900 mb-3">Top Agents by Return Rate (Week 2)</h3>
-                    <p class="text-sm text-gray-500 mb-4">Denominator: Total attempts (Assigned events) per agent</p>
+                    <h3 class="font-semibold text-slate-900 mb-3">Top Agents by Return Rate (Week 2)</h3>
+                    <p class="text-sm text-slate-500 mb-4">Denominator: Total attempts (Assigned events) per agent</p>
                 </div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Return Rate by Agent</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Return Rate by Agent</h3>
                         <div class="chart-container">
                             <canvas id="agent-returns-chart"></canvas>
                         </div>
                     </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900 mb-3">Returns by Hub</h3>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200 card-elevated">
+                        <h3 class="font-semibold text-slate-900 mb-4">Returns by Hub</h3>
                         <div class="chart-container">
                             <canvas id="hub-returns-chart"></canvas>
                         </div>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left text-gray-500 border-b border-gray-200">
-                                <th class="pb-2 px-3">Rank</th>
-                                <th class="pb-2 px-3">Agent ID</th>
-                                <th class="pb-2 px-3">Hub</th>
-                                <th class="pb-2 px-3 text-right">Attempts</th>
-                                <th class="pb-2 px-3 text-right">Returns</th>
-                                <th class="pb-2 px-3 text-right">Return Rate</th>
-                            </tr>
-                        </thead>
-                        <tbody id="agent-returns-table" class="text-gray-900"></tbody>
-                    </table>
+                <div class="bg-white rounded-xl border border-slate-200 card-elevated overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-slate-500 border-b border-slate-200 bg-slate-50">
+                                    <th class="pb-3 px-4">Rank</th>
+                                    <th class="pb-3 px-4">Agent ID</th>
+                                    <th class="pb-3 px-4">Hub</th>
+                                    <th class="pb-3 px-4 text-right">Attempts</th>
+                                    <th class="pb-3 px-4 text-right">Returns</th>
+                                    <th class="pb-3 px-4 text-right">Return Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="agent-returns-table" class="text-slate-900 divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Downloads Tab -->
             <div class="p-6 tab-content hidden" id="tab-downloads">
                 <div class="mb-6">
-                    <h3 class="font-semibold text-gray-900 mb-2">Download Data Files</h3>
-                    <p class="text-sm text-gray-500 mb-4">All CSV exports and the SQLite database from the analysis. Files are served from the <code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono">src/sql_results/</code> directory.</p>
+                    <h3 class="font-semibold text-slate-900 mb-2">Download Data Files</h3>
+                    <p class="text-sm text-slate-500 mb-4">All CSV exports and the SQLite database from the analysis. Files are served from the <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">src/sql_results/</code> directory.</p>
                 </div>
 
                 <!-- SQL Results (CSV) -->
                 <div class="mb-8">
-                    <h4 class="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                    <h4 class="font-medium text-slate-900 mb-4 flex items-center gap-2">
                         <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         Query Results (Q1–Q7) — CSV Files
                     </h4>
@@ -340,18 +375,18 @@
 
                 <!-- Full Database -->
                 <div class="mb-8">
-                    <h4 class="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                    <h4 class="font-medium text-slate-900 mb-4 flex items-center gap-2">
                         <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path></svg>
                         Full Analysis Database
                     </h4>
-                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div class="bg-white rounded-xl border border-slate-200 card-elevated p-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
-                                <p class="font-medium text-gray-900">analysis.db</p>
-                                <p class="text-sm text-gray-500">SQLite database with all raw assessment data — orders, events, agents, hubs, attempts</p>
-                                <p class="text-xs text-gray-400 mt-1">~6.6 MB • Created: 2026-12-18</p>
+                                <p class="font-medium text-slate-900">analysis.db</p>
+                                <p class="text-sm text-slate-500">SQLite database with all raw assessment data — orders, events, agents, hubs, attempts</p>
+                                <p class="text-xs text-slate-400 mt-1">~6.6 MB • Created: 2026-12-18</p>
                             </div>
-                            <a href="sql_results/analysis.db" download class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium">
+                            <a href="sql_results/analysis.db" download class="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors font-medium shadow-sm hover:shadow-md">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                 Download Database (6.6 MB)
                             </a>
@@ -360,26 +395,27 @@
                 </div>
 
                 <!-- Usage Notes -->
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h4 class="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-5">
+                    <h4 class="font-semibold text-blue-900 mb-3 flex items-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         Usage Notes
                     </h4>
-                    <ul class="text-sm text-blue-800 space-y-1">
-                        <li>• CSV files are static exports — open in Excel, Google Sheets, or any data tool</li>
-                        <li>• The <code class="bg-blue-100 px-1.5 py-0.5 rounded text-xs font-mono">analysis.db</code> can be opened with DB Browser for SQLite, DBeaver, or Python/R</li>
-                        <li>• All query results are reproducible from the raw data in the database</li>
-                        <li>• See <code class="bg-blue-100 px-1.5 py-0.5 rounded text-xs font-mono">sql/</code> directory for the exact SQL used to generate each CSV</li>
-                        <li>• Dashboard data is embedded from these same CSV files for offline viewing</li>
+                    <ul class="text-sm text-blue-800 space-y-2">
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span> CSV files are static exports — open in Excel, Google Sheets, or any data tool</li>
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span> The <code class="bg-blue-100 px-1.5 py-0.5 rounded text-xs font-mono">analysis.db</code> can be opened with DB Browser for SQLite, DBeaver, or Python/R</li>
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span> All query results are reproducible from the raw data in the database</li>
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span> See <code class="bg-blue-100 px-1.5 py-0.5 rounded text-xs font-mono">sql/</code> directory for the exact SQL used to generate each CSV</li>
+                        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></span> Dashboard data is embedded from these same CSV files for offline viewing</li>
                     </ul>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <footer class="mt-8 text-center text-sm text-gray-500">
-            <p>CarryBee Data Analyst Assessment — Static Dashboard (CSV Embedded)</p>
-            <p class="mt-1">Methodology: Latest-event-per-order for outcomes | Attempts-per-order factor = 1.123 | Capacity = Active agents × 7 days × 40</p>
+        <footer class="mt-10 text-center text-sm text-slate-500 border-t border-slate-200 pt-6">
+            <p class="font-medium text-slate-700">CarryBee Data Analyst Assessment — Static Dashboard (CSV Embedded)</p>
+            <p class="mt-2 text-slate-500">Methodology: Latest-event-per-order for outcomes | Attempts-per-order factor = 1.123 | Capacity = Active agents × 7 days × 40</p>
+            <p class="mt-3 text-slate-400"><a href="https://aitanzil.me" target="_blank" rel="noopener" class="text-slate-500 hover:text-slate-700 underline">aitanzil.me</a></p>
         </footer>
     </main>
 
