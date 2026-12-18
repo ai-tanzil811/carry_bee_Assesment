@@ -310,4 +310,3 @@ The local CSV loader requires `CARRYBEE_DATABASE_URL`, configured securely in th
 Assessment completed for CarryBee Data Analyst Technical Assessment.
 All analysis based on provided datasets; no external data used.
 
-**Co-Authored-By: Claude Code <noreply@anthropic.com>**
